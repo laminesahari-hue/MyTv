@@ -25,11 +25,11 @@ data class Channel(
 )
 
 class ChannelAdapter(
-    private val channels: List<Channel>,
+    private var channels: MutableList<Channel>,
     private val onChannelSelected: (Int) -> Unit
 ) : RecyclerView.Adapter<ChannelAdapter.ChannelViewHolder>() {
 
-    var selectedPosition = 7
+    var selectedPosition = 0
 
     inner class ChannelViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val root: LinearLayout = view.findViewById(R.id.itemRoot)
@@ -51,22 +51,26 @@ class ChannelAdapter(
 
         holder.tvNum.text = channel.number.toString()
         holder.tvBadge.text = channel.badgeText
-        holder.tvBadge.setBackgroundColor(Color.parseColor(channel.badgeColor))
+        try {
+            holder.tvBadge.setBackgroundColor(Color.parseColor(channel.badgeColor))
+        } catch (_: Exception) {
+            holder.tvBadge.setBackgroundColor(Color.parseColor("#141C2B"))
+        }
         holder.tvName.text = channel.name
 
         if (isSelected) {
             holder.root.setBackgroundColor(Color.parseColor("#0059B3"))
-            holder.root.setPadding(24, 24, 24, 24)
+            holder.root.setPadding(20, 22, 20, 22)
             holder.vDivider.visibility = View.GONE
             holder.tvName.visibility = View.GONE
-            holder.tvNum.textSize = 24f
+            holder.tvNum.textSize = 22f
             holder.tvNum.setTextColor(Color.WHITE)
         } else {
             holder.root.setBackgroundColor(Color.TRANSPARENT)
-            holder.root.setPadding(24, 14, 24, 14)
+            holder.root.setPadding(20, 14, 20, 14)
             holder.vDivider.visibility = View.VISIBLE
             holder.tvName.visibility = View.VISIBLE
-            holder.tvNum.textSize = 16f
+            holder.tvNum.textSize = 15f
             holder.tvNum.setTextColor(Color.parseColor("#CFD8E3"))
         }
 
@@ -75,7 +79,15 @@ class ChannelAdapter(
         }
     }
 
+    fun updateChannels(newChannels: List<Channel>, startIndex: Int = 0) {
+        channels.clear()
+        channels.addAll(newChannels)
+        selectedPosition = if (channels.isNotEmpty()) startIndex.coerceIn(0, channels.size - 1) else 0
+        notifyDataSetChanged()
+    }
+
     fun selectIndex(newIndex: Int) {
+        if (channels.isEmpty()) return
         val validIndex = when {
             newIndex < 0 -> channels.size - 1
             newIndex >= channels.size -> 0
