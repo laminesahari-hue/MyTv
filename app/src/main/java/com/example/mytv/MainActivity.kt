@@ -205,4 +205,147 @@ class MainActivity : AppCompatActivity() {
             prefs.edit()
                 .putString("server", etServer.text.toString().trim())
                 .putString("user", etUser.text.toString().trim())
-                .putString("pass", etPass.text.toString().trim())
+                    private fun loadM3uPlaylist(m3uUrl: String) {
+        Toast.makeText(this, "Connexion au serveur GOGO / IPTV...", Toast.LENGTH_SHORT).show()
+        Thread {
+            try {
+                val conn = URL(m3uUrl).openConnection() as HttpURLConnection
+                conn.connectTimeout = 10000
+                conn.readTimeout = 15000
+                val lines = conn.inputStream.bufferedReader().readLines()
+
+                val parsed = mutableListOf<Channel>()
+                var currentName = "Chaîne IPTV"
+                var counter = 1
+
+                for (line in lines) {
+                    val trimmed = line.trim()
+                    if (trimmed.startsWith("#EXTINF:")) {
+                        val commaIdx = trimmed.lastIndexOf(',')
+                        if (commaIdx != -1 && commaIdx + 1 < trimmed.length) {
+                            currentName = trimmed.substring(commaIdx + 1).trim()
+                        }
+                    } else if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+                        val badge = currentName.take(4).uppercase(Locale.getDefault())
+                        parsed.add(
+                            Channel(
+                                number = counter++,
+                                name = currentName,
+                                badgeText = badge,
+                                badgeColor = "#0055A5",
+                                watermarkBrand = "GOGO",
+                                watermarkCat = "IPTV HD",
+                                nowTitle = "Diffusion en direct - $currentName",
+                                nowTime = "En cours",
+                                nextTitle = "Programme suivant",
+                                nextTime = "À suivre",
+                                duration = "LIVE",
+                                techInfo = "FHD 1080p | H.265 | IPTV",
+                                streamUrl = trimmed
+                            )
+                        )
+                    }
+                }
+
+                runOnUiThread {
+                    if (parsed.isNotEmpty()) {
+                        adapter.updateChannels(parsed, 0)
+                        switchChannel(0)
+                        Toast.makeText(this, "${parsed.size} chaînes chargées !", Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(this, "Aucune chaîne trouvée", Toast.LENGTH_LONG).show()
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    Toast.makeText(this, "Erreur serveur : ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun switchChannel(index: Int) {
+        if (index < 0 || index >= currentChannels.size) return
+        try {
+            val ch = currentChannels[index]
+            findViewById<TextView>(R.id.tvEpgChannelName)?.text = ch.name
+            findViewById<TextView>(R.id.tvEpgNowTitle)?.text = ch.nowTitle
+            findViewById<TextView>(R.id.tvEpgNowTime)?.text = ch.nowTime
+            findViewById<TextView>(R.id.tvEpgNextTitle)?.text = ch.nextTitle
+            findViewById<TextView>(R.id.tvEpgNextTime)?.text = ch.nextTime
+            findViewById<TextView>(R.id.tvEpgDuration)?.text = ch.duration
+            findViewById<TextView>(R.id.tvEpgTech)?.text = "${ch.techInfo}   [||||| ]"
+            findViewById<TextView>(R.id.tvWatermarkBrand)?.text = ch.watermarkBrand
+            findViewById<TextView>(R.id.tvWatermarkCat)?.text = ch.watermarkCat
+            rvChannels.scrollToPosition(index)
+
+            val mediaItem = MediaItem.fromUri(ch.streamUrl)
+            player?.setMediaItem(mediaItem)
+            player?.prepare()
+            player?.play()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Flux indisponible", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun toggleOsd() {
+        osdContainer.visibility = if (osdContainer.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+    }
+
+    private fun updateClock() {
+        val now = Date()
+        findViewById<TextView>(R.id.tvClockTime)?.text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(now)
+        findViewById<TextView>(R.id.tvClockDate)?.text = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(now)
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        return when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                osdContainer.visibility = View.VISIBLE
+                adapter.selectIndex(adapter.selectedPosition + 1)
+                true
+            }
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> {
+                osdContainer.visibility = View.VISIBLE
+                adapter.selectIndex(adapter.selectedPosition - 1)
+                true
+            }
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                toggleOsd()
+                true
+            }
+            KeyEvent.KEYCODE_PROG_BLUE, KeyEvent.KEYCODE_MENU -> {
+                showSettingsDialog()
+                true
+            }
+            KeyEvent.KEYCODE_PROG_RED -> {
+                val p = player ?: return true
+                p.volume = if (p.volume > 0f) 0f else 1f
+                Toast.makeText(this, if (p.volume == 0f) "Son coupé" else "Son activé", Toast.LENGTH_SHORT).show()
+                true
+            }
+            KeyEvent.KEYCODE_PROG_GREEN -> {
+                toggleOsd()
+                true
+            }
+            else -> super.onKeyDown(keyCode, event)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        clockHandler.post(clockRunnable)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        clockHandler.removeCallbacks(clockRunnable)
+        player?.pause()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        player?.release()
+    }
+        }
+        
