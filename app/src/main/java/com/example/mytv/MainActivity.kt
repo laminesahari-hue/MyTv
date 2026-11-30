@@ -1,40 +1,40 @@
 package com.example.mytv
 
+import android.app.AlertDialog
+import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
+import android.view.LayoutInflater
 import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import java.net.HttpURLConnection
+import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var player: ExoPlayer
+    private var player: ExoPlayer? = null
     private lateinit var playerView: PlayerView
-    private lateinit var osdContainer: ConstraintLayout
+    private lateinit var osdContainer: View
     private lateinit var rvChannels: RecyclerView
     private lateinit var adapter: ChannelAdapter
 
-    private val clockHandler = Handler(Looper.getMainLooper())
-    private val clockRunnable = object : Runnable {
-        override fun run() {
-            updateClock()
-            clockHandler.postDelayed(this, 1000)
-        }
-    }
-
-    private val channelList = listOf(
+    private val defaultChannels = listOf(
         Channel(38, "SkySp Fball", "SKY\nFBALL", "#0055A5", "SKY", "FOOTBALL HD",
             "Premier League : Arsenal vs Man City", "17:30 - 19:30",
             "Post-Match Analysis", "19:30 - 20:30", "120 Min", "FHD 1080p | H.265 | IPTV",
@@ -77,103 +77,132 @@ class MainActivity : AppCompatActivity() {
             "https://googleapis.com")
     )
 
+    private val currentChannels = mutableListOf<Channel>()
+
+    private val clockHandler = Handler(Looper.getMainLooper())
+    private val clockRunnable = object : Runnable {
+        override fun run() {
+            updateClock()
+            clockHandler.postDelayed(this, 1000)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        try {
+            setContentView(R.layout.activity_main)
 
-        playerView = findViewById(R.id.playerView)
-        osdContainer = findViewById(R.id.osdContainer)
-        rvChannels = findViewById(R.id.rvChannels)
+            playerView = findViewById(R.id.playerView)
+            osdContainer = findViewById(R.id.osdContainer)
+            rvChannels = findViewById(R.id.rvChannels)
 
-        player = ExoPlayer.Builder(this).build()
-        playerView.player = player
+            player = ExoPlayer.Builder(this).build()
+            playerView.player = player
 
-        adapter = ChannelAdapter(channelList) { index ->
-            switchChannel(index)
-        }
-        rvChannels.layoutManager = LinearLayoutManager(this)
-        rvChannels.adapter = adapter
+            currentChannels.addAll(defaultChannels)
+            adapter = ChannelAdapter(currentChannels) { index ->
+                switchChannel(index)
+            }
+            rvChannels.layoutManager = LinearLayoutManager(this)
+            rvChannels.adapter = adapter
 
-        playerView.setOnClickListener {
-            toggleOsd()
-        }
+            // Clic court sur la vidéo : affiche/masque l'interface OSD
+            playerView.setOnClickListener { toggleOsd() }
 
-        switchChannel(7)
-    }
-
-    private fun switchChannel(index: Int) {
-        val ch = channelList[index]
-
-        findViewById<TextView>(R.id.tvEpgChannelName).text = ch.name
-        findViewById<TextView>(R.id.tvEpgNowTitle).text = ch.nowTitle
-        findViewById<TextView>(R.id.tvEpgNowTime).text = ch.nowTime
-        findViewById<TextView>(R.id.tvEpgNextTitle).text = ch.nextTitle
-        findViewById<TextView>(R.id.tvEpgNextTime).text = ch.nextTime
-        findViewById<TextView>(R.id.tvEpgDuration).text = ch.duration
-        findViewById<TextView>(R.id.tvEpgTech).text = "${ch.techInfo}   [||||| ]"
-        findViewById<TextView>(R.id.tvWatermarkBrand).text = ch.watermarkBrand
-        findViewById<TextView>(R.id.tvWatermarkCat).text = ch.watermarkCat
-
-        rvChannels.scrollToPosition(index)
-
-        val mediaItem = MediaItem.fromUri(ch.streamUrl)
-        player.setMediaItem(mediaItem)
-        player.prepare()
-        player.play()
-    }
-
-    private fun toggleOsd() {
-        osdContainer.visibility = if (osdContainer.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-    }
-
-    private fun updateClock() {
-        val now = Date()
-        findViewById<TextView>(R.id.tvClockTime).text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(now)
-        findViewById<TextView>(R.id.tvClockDate).text = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(now)
-    }
-
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        return when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> {
-                osdContainer.visibility = View.VISIBLE
-                adapter.selectIndex(adapter.selectedPosition + 1)
+            // Appui long sur la vidéo OU clic sur la barre du bas : ouvre Réglages GOGO
+            playerView.setOnLongClickListener {
+                showSettingsDialog()
                 true
             }
-            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> {
-                osdContainer.visibility = View.VISIBLE
-                adapter.selectIndex(adapter.selectedPosition - 1)
-                true
+            findViewById<TextView>(R.id.tvRemoteHints)?.apply {
+                text = "AUDIO   |   RECHERCHER   |   REGLAGES GOGO (APPUYER ICI)"
+                setOnClickListener { showSettingsDialog() }
             }
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-                toggleOsd()
-                true
+
+            // Charger l'abonnement sauvegardé s'il existe
+            val prefs = getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE)
+            val savedM3u = prefs.getString("m3u_url", null)
+            if (!savedM3u.isNullOrBlank()) {
+                loadM3uPlaylist(savedM3u)
+            } else {
+                adapter.selectIndex(7)
             }
-            KeyEvent.KEYCODE_PROG_RED -> {
-                player.volume = if (player.volume > 0f) 0f else 1f
-                Toast.makeText(this, if (player.volume == 0f) "Son coupé" else "Son activé", Toast.LENGTH_SHORT).show()
-                true
-            }
-            KeyEvent.KEYCODE_PROG_GREEN -> {
-                toggleOsd()
-                true
-            }
-            else -> super.onKeyDown(keyCode, event)
+        } catch (e: Exception) {
+            Toast.makeText(this, "Erreur: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        clockHandler.post(clockRunnable)
-    }
+    private fun showSettingsDialog() {
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_settings, null)
+        val rgMode = dialogView.findViewById<RadioGroup>(R.id.rgMode)
+        val rbGogo = dialogView.findViewById<RadioButton>(R.id.rbGogo)
+        val rbXtream = dialogView.findViewById<RadioButton>(R.id.rbXtream)
+        val rbM3u = dialogView.findViewById<RadioButton>(R.id.rbM3u)
 
-    override fun onPause() {
-        super.onPause()
-        clockHandler.removeCallbacks(clockRunnable)
-        player.pause()
-    }
+        val etServer = dialogView.findViewById<EditText>(R.id.etServerUrl)
+        val etUser = dialogView.findViewById<EditText>(R.id.etUsername)
+        val etPass = dialogView.findViewById<EditText>(R.id.etPassword)
+        val etFullM3u = dialogView.findViewById<EditText>(R.id.etM3uFullUrl)
 
-    override fun onDestroy() {
-        super.onDestroy()
-        player.release()
-    }
-}
+        val prefs = getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE)
+        etServer.setText(prefs.getString("server", ""))
+        etUser.setText(prefs.getString("user", ""))
+        etPass.setText(prefs.getString("pass", ""))
+        etFullM3u.setText(prefs.getString("m3u_url", ""))
+
+        rgMode.setOnCheckedChangeListener { _, checkedId ->
+            when (checkedId) {
+                R.id.rbM3u -> {
+                    etServer.visibility = View.GONE
+                    etUser.visibility = View.GONE
+                    etPass.visibility = View.GONE
+                    etFullM3u.visibility = View.VISIBLE
+                }
+                R.id.rbGogo -> {
+                    etServer.visibility = View.VISIBLE
+                    etUser.visibility = View.VISIBLE
+                    etPass.visibility = View.GONE
+                    etFullM3u.visibility = View.GONE
+                }
+                else -> {
+                    etServer.visibility = View.VISIBLE
+                    etUser.visibility = View.VISIBLE
+                    etPass.visibility = View.VISIBLE
+                    etFullM3u.visibility = View.GONE
+                }
+            }
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogView)
+            .create()
+
+        dialogView.findViewById<Button>(R.id.btnCancelSettings).setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialogView.findViewById<Button>(R.id.btnSaveSettings).setOnClickListener {
+            val finalUrl = when {
+                rbM3u.isChecked -> etFullM3u.text.toString().trim()
+                rbGogo.isChecked -> {
+                    val srv = etServer.text.toString().trim().trimEnd('/')
+                    val code = etUser.text.toString().trim()
+                    if (srv.isNotEmpty() && code.isNotEmpty()) "$srv/get.php?username=$code&password=$code&type=m3u_plus&output=ts" else ""
+                }
+                else -> {
+                    val srv = etServer.text.toString().trim().trimEnd('/')
+                    val usr = etUser.text.toString().trim()
+                    val pwd = etPass.text.toString().trim()
+                    if (srv.isNotEmpty() && usr.isNotEmpty()) "$srv/get.php?username=$usr&password=$pwd&type=m3u_plus&output=ts" else ""
+                }
+            }
+
+            if (finalUrl.isEmpty()) {
+                Toast.makeText(this, "Veuillez remplir les champs requis", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            prefs.edit()
+                .putString("server", etServer.text.toString().trim())
+                .putString("user", etUser.text.toString().trim())
+                .putString("pass", etPass.text.toString().trim())
