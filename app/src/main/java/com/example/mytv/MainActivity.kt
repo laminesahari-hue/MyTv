@@ -2,6 +2,7 @@ package com.example.mytv
 
 import android.app.AlertDialog
 import android.content.Context
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -17,6 +18,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -32,10 +34,15 @@ class MainActivity : AppCompatActivity() {
     private var player: ExoPlayer? = null
     private lateinit var playerView: PlayerView
     private lateinit var osdContainer: View
+    private lateinit var rvGroups: RecyclerView
     private lateinit var rvChannels: RecyclerView
-    private lateinit var adapter: ChannelAdapter
+    private lateinit var groupAdapter: GroupAdapter
+    private lateinit var channelAdapter: ChannelAdapter
 
-    private val currentChannels = mutableListOf<Channel>()
+    private val allItems = mutableListOf<Pair<String, Channel>>()
+    private val displayedChannels = mutableListOf<Channel>()
+    private var currentSection = "TV"
+    private var osdTimeoutMs = 0L
 
     private val clockHandler = Handler(Looper.getMainLooper())
     private val clockRunnable = object : Runnable {
@@ -44,48 +51,53 @@ class MainActivity : AppCompatActivity() {
             clockHandler.postDelayed(this, 1000)
         }
     }
+    private val hideOsdRunnable = Runnable { osdContainer.visibility = View.GONE }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
             setContentView(R.layout.activity_main)
-
             playerView = findViewById(R.id.playerView)
             osdContainer = findViewById(R.id.osdContainer)
+            rvGroups = findViewById(R.id.rvGroups)
             rvChannels = findViewById(R.id.rvChannels)
 
             player = ExoPlayer.Builder(this).build()
             playerView.player = player
 
-            adapter = ChannelAdapter(currentChannels) { index ->
+            groupAdapter = GroupAdapter(mutableListOf()) { groupName ->
+                filterByGroup(groupName)
+            }
+            rvGroups.layoutManager = LinearLayoutManager(this)
+            rvGroups.adapter = groupAdapter
+
+            channelAdapter = ChannelAdapter(displayedChannels) { index ->
                 switchChannel(index)
             }
             rvChannels.layoutManager = LinearLayoutManager(this)
-            rvChannels.adapter = adapter
+            rvChannels.adapter = channelAdapter
+
+            setupMenuTabs()
 
             playerView.setOnClickListener { toggleOsd() }
-            playerView.setOnLongClickListener {
-                showSettingsDialog()
-                true
-            }
+            playerView.setOnLongClickListener { showSettingsDialog(); true }
             findViewById<TextView>(R.id.tvRemoteHints)?.apply {
-                text = "AUDIO   |   RECHERCHER   |   REGLAGES GOGO (APPUYER ICI)"
+                text = "AUDIO  |  RECHERCHER  |  REGLAGES GOGO"
                 setOnClickListener { showSettingsDialog() }
             }
 
             val prefs = getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE)
+            osdTimeoutMs = prefs.getLong("osd_timeout", 0L)
+            if (prefs.getBoolean("aspect_fit", false)) {
+                playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            }
+
             val savedM3u = prefs.getString("m3u_url", null)
-            val lastIndex = prefs.getInt("last_channel_index", 0)
             val cacheFile = File(filesDir, "cached_playlist.m3u")
 
             if (!savedM3u.isNullOrBlank()) {
                 if (cacheFile.exists()) {
-                    val cachedChannels = parseM3uLines(cacheFile.readLines())
-                    if (cachedChannels.isNotEmpty()) {
-                        val safeIdx = lastIndex.coerceIn(0, cachedChannels.size - 1)
-                        adapter.updateChannels(cachedChannels, safeIdx)
-                        switchChannel(safeIdx)
-                    }
+                    applyPlaylist(cacheFile.readLines(), prefs.getInt("last_channel_index", 0))
                 }
                 loadM3uPlaylist(savedM3u, keepCurrentIndex = cacheFile.exists())
             } else {
@@ -98,6 +110,29 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupMenuTabs() {
+        val tabs = listOf(
+            R.id.tabLiveTv to "TV",
+            R.id.tabMovies to "FILMS",
+            R.id.tabSeries to "SERIES",
+            R.id.tabEpg to "EPG"
+        )
+        for ((id, sec) in tabs) {
+            findViewById<TextView>(id)?.setOnClickListener {
+                currentSection = sec
+                for ((otherId, _) in tabs) {
+                    findViewById<TextView>(otherId)?.setBackgroundColor(Color.TRANSPARENT)
+                    findViewById<TextView>(otherId)?.setTextColor(Color.parseColor("#A0B4CC"))
+                }
+                findViewById<TextView>(id)?.setBackgroundColor(Color.parseColor("#0059B3"))
+                findViewById<TextView>(id)?.setTextColor(Color.WHITE)
+                refreshGroupsForSection()
+            }
+        }
+        findViewById<TextView>(R.id.tabSettings)?.setOnClickListener {
+            showSettingsDialog()
+        }
+    }
     private fun showSettingsDialog() {
         val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_settings, null)
         val rgMode = dialogView.findViewById<RadioGroup>(R.id.rgMode)
@@ -116,37 +151,40 @@ class MainActivity : AppCompatActivity() {
         etPass.setText(prefs.getString("pass", ""))
         etFullM3u.setText(prefs.getString("m3u_url", ""))
 
+        val btnAspect = dialogView.findViewById<Button>(R.id.btnToggleAspect)
+        var isFit = prefs.getBoolean("aspect_fit", false)
+        btnAspect.text = if (isFit) "Ecran : Original" else "Ecran : Plein"
+        btnAspect.setOnClickListener {
+            isFit = !isFit
+            prefs.edit().putBoolean("aspect_fit", isFit).apply()
+            playerView.resizeMode = if (isFit) AspectRatioFrameLayout.RESIZE_MODE_FIT else AspectRatioFrameLayout.RESIZE_MODE_FILL
+            btnAspect.text = if (isFit) "Ecran : Original" else "Ecran : Plein"
+        }
+
+        val btnOsd = dialogView.findViewById<Button>(R.id.btnToggleOsdTimer)
+        fun osdLabel(ms: Long) = when (ms) { 5000L -> "OSD : 5s"; 10000L -> "OSD : 10s"; else -> "OSD : Toujours" }
+        btnOsd.text = osdLabel(osdTimeoutMs)
+        btnOsd.setOnClickListener {
+            osdTimeoutMs = when (osdTimeoutMs) { 0L -> 5000L; 5000L -> 10000L; else -> 0L }
+            prefs.edit().putLong("osd_timeout", osdTimeoutMs).apply()
+            btnOsd.text = osdLabel(osdTimeoutMs)
+            scheduleOsdHide()
+        }
+
+        dialogView.findViewById<Button>(R.id.btnRefreshPlaylist).setOnClickListener {
+            val url = prefs.getString("m3u_url", "") ?: ""
+            if (url.isNotEmpty()) loadM3uPlaylist(url, keepCurrentIndex = false)
+        }
+
         rgMode.setOnCheckedChangeListener { _, checkedId ->
-            when (checkedId) {
-                R.id.rbM3u -> {
-                    etServer.visibility = View.GONE
-                    etUser.visibility = View.GONE
-                    etPass.visibility = View.GONE
-                    etFullM3u.visibility = View.VISIBLE
-                }
-                R.id.rbGogo -> {
-                    etServer.visibility = View.VISIBLE
-                    etUser.visibility = View.VISIBLE
-                    etPass.visibility = View.GONE
-                    etFullM3u.visibility = View.GONE
-                }
-                else -> {
-                    etServer.visibility = View.VISIBLE
-                    etUser.visibility = View.VISIBLE
-                    etPass.visibility = View.VISIBLE
-                    etFullM3u.visibility = View.GONE
-                }
-            }
+            etServer.visibility = if (checkedId == R.id.rbM3u) View.GONE else View.VISIBLE
+            etUser.visibility = if (checkedId == R.id.rbM3u) View.GONE else View.VISIBLE
+            etPass.visibility = if (checkedId == R.id.rbXtream) View.VISIBLE else View.GONE
+            etFullM3u.visibility = if (checkedId == R.id.rbM3u) View.VISIBLE else View.GONE
         }
 
-        val dialog = AlertDialog.Builder(this)
-            .setView(dialogView)
-            .create()
-
-        dialogView.findViewById<Button>(R.id.btnCancelSettings).setOnClickListener {
-            dialog.dismiss()
-        }
-
+        val dialog = AlertDialog.Builder(this).setView(dialogView).create()
+        dialogView.findViewById<Button>(R.id.btnCancelSettings).setOnClickListener { dialog.dismiss() }
         dialogView.findViewById<Button>(R.id.btnSaveSettings).setOnClickListener {
             val finalUrl = when {
                 rbM3u.isChecked -> etFullM3u.text.toString().trim()
@@ -162,12 +200,10 @@ class MainActivity : AppCompatActivity() {
                     if (srv.isNotEmpty() && usr.isNotEmpty()) "$srv/get.php?username=$usr&password=$pwd&type=m3u_plus&output=ts" else ""
                 }
             }
-
             if (finalUrl.isEmpty()) {
-                Toast.makeText(this, "Veuillez remplir les champs requis", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Remplissez les champs", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-
             prefs.edit()
                 .putString("server", etServer.text.toString().trim())
                 .putString("user", etUser.text.toString().trim())
@@ -175,36 +211,36 @@ class MainActivity : AppCompatActivity() {
                 .putString("m3u_url", finalUrl)
                 .putInt("last_channel_index", 0)
                 .apply()
-
             dialog.dismiss()
             loadM3uPlaylist(finalUrl, keepCurrentIndex = false)
         }
-
         dialog.show()
     }
-
-    private fun parseM3uLines(lines: List<String>): List<Channel> {
-        val parsed = mutableListOf<Channel>()
+    private fun parseM3uWithGroups(lines: List<String>): List<Pair<String, Channel>> {
+        val result = mutableListOf<Pair<String, Channel>>()
         var currentName = "Chaîne IPTV"
+        var currentGroup = "AUTRES"
         var counter = 1
 
         for (line in lines) {
             val trimmed = line.trim()
             if (trimmed.startsWith("#EXTINF:")) {
+                val grpMatch = Regex("""group-title="([^"]*)"""").find(trimmed)
+                currentGroup = grpMatch?.groupValues?.get(1)?.trim()?.ifEmpty { "AUTRES" } ?: "AUTRES"
                 val commaIdx = trimmed.lastIndexOf(',')
                 if (commaIdx != -1 && commaIdx + 1 < trimmed.length) {
                     currentName = trimmed.substring(commaIdx + 1).trim()
                 }
             } else if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
                 val badge = currentName.take(4).uppercase(Locale.getDefault())
-                parsed.add(
-                    Channel(
+                result.add(
+                    currentGroup to Channel(
                         number = counter++,
                         name = currentName,
                         badgeText = badge,
                         badgeColor = "#0055A5",
                         watermarkBrand = "GOGO",
-                        watermarkCat = "IPTV HD",
+                        watermarkCat = currentGroup,
                         nowTitle = "Diffusion en direct - $currentName",
                         nowTime = "En cours",
                         nextTitle = "Programme suivant",
@@ -216,12 +252,52 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
-        return parsed
+        return result
+    }
+
+    private fun applyPlaylist(lines: List<String>, startIndex: Int) {
+        allItems.clear()
+        allItems.addAll(parseM3uWithGroups(lines))
+        refreshGroupsForSection()
+        if (displayedChannels.isNotEmpty()) {
+            val safeIdx = startIndex.coerceIn(0, displayedChannels.size - 1)
+            channelAdapter.selectIndex(safeIdx)
+        }
+    }
+
+    private fun refreshGroupsForSection() {
+        val filteredBySec = allItems.filter { (grp, ch) ->
+            val g = grp.uppercase(Locale.getDefault())
+            val u = ch.streamUrl.lowercase(Locale.getDefault())
+            when (currentSection) {
+                "FILMS" -> g.contains("VOD") || g.contains("FILM") || g.contains("MOVIE") || u.contains("/movie/")
+                "SERIES" -> g.contains("SERIE") || u.contains("/series/")
+                else -> !g.contains("VOD") && !g.contains("FILM") && !g.contains("MOVIE") && !g.contains("SERIE") && !u.contains("/movie/") && !u.contains("/series/")
+            }
+        }.ifEmpty { allItems }
+
+        val groupCounts = linkedMapOf<String, Int>()
+        groupCounts["TOUTES"] = filteredBySec.size
+        for ((grp, _) in filteredBySec) {
+            groupCounts[grp] = (groupCounts[grp] ?: 0) + 1
+        }
+        groupAdapter.updateGroups(groupCounts.map { ChannelGroup(it.key, it.value) })
+        filterByGroup("TOUTES")
+    }
+
+    private fun filterByGroup(groupName: String) {
+        val list = if (groupName == "TOUTES") {
+            allItems.map { it.second }
+        } else {
+            allItems.filter { it.first == groupName }.map { it.second }
+        }
+        channelAdapter.updateChannels(list, 0)
+        if (list.isNotEmpty()) switchChannel(0)
     }
 
     private fun loadM3uPlaylist(m3uUrl: String, keepCurrentIndex: Boolean) {
         if (!keepCurrentIndex) {
-            Toast.makeText(this, "Connexion au serveur GOGO / IPTV...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Connexion au serveur...", Toast.LENGTH_SHORT).show()
         }
         Thread {
             try {
@@ -230,13 +306,90 @@ class MainActivity : AppCompatActivity() {
                 conn.readTimeout = 15000
                 val rawText = conn.inputStream.bufferedReader().readText()
                 val lines = rawText.lines()
-                val parsed = parseM3uLines(lines)
-
-                if (parsed.isNotEmpty()) {
+                if (lines.any { it.startsWith("http") }) {
                     File(filesDir, "cached_playlist.m3u").writeText(rawText)
                 }
-
                 runOnUiThread {
-                    if (parsed.isNotEmpty()) {
-                        val prefs = getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE)
-                        val targetIndex = if (keepCurrentIndex) {
+                    val prefs = getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE)
+                    val targetIdx = if (keepCurrentIndex) prefs.getInt("last_channel_index", 0) else 0
+                    applyPlaylist(lines, targetIdx)
+                    if (!keepCurrentIndex && allItems.isNotEmpty()) {
+                        Toast.makeText(this, "${allItems.size} flux chargés !", Toast.LENGTH_LONG).show()
+                    }
+                }
+            } catch (e: Exception) {
+                if (!keepCurrentIndex) {
+                    runOnUiThread { Toast.makeText(this, "Erreur : ${e.message}", Toast.LENGTH_LONG).show() }
+                }
+            }
+        }.start()
+    }
+
+    private fun switchChannel(index: Int) {
+        if (index < 0 || index >= displayedChannels.size) return
+        try {
+            val ch = displayedChannels[index]
+            getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE).edit().putInt("last_channel_index", index).apply()
+            findViewById<TextView>(R.id.tvEpgChannelName)?.text = ch.name
+            findViewById<TextView>(R.id.tvEpgNowTitle)?.text = ch.nowTitle
+            findViewById<TextView>(R.id.tvEpgNowTime)?.text = ch.nowTime
+            findViewById<TextView>(R.id.tvEpgNextTitle)?.text = ch.nextTitle
+            findViewById<TextView>(R.id.tvEpgNextTime)?.text = ch.nextTime
+            findViewById<TextView>(R.id.tvEpgTech)?.text = "${ch.techInfo}   [||||| ]"
+            rvChannels.scrollToPosition(index)
+
+            player?.setMediaItem(MediaItem.fromUri(ch.streamUrl))
+            player?.prepare()
+            player?.play()
+            scheduleOsdHide()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Flux indisponible", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun scheduleOsdHide() {
+        clockHandler.removeCallbacks(hideOsdRunnable)
+        if (osdTimeoutMs > 0L && osdContainer.visibility == View.VISIBLE) {
+            clockHandler.postDelayed(hideOsdRunnable, osdTimeoutMs)
+        }
+    }
+
+    private fun toggleOsd() {
+        osdContainer.visibility = if (osdContainer.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        scheduleOsdHide()
+    }
+
+    private fun updateClock() {
+        val now = Date()
+        findViewById<TextView>(R.id.tvClockTime)?.text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(now)
+        findViewById<TextView>(R.id.tvClockDate)?.text = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(now)
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        return when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                osdContainer.visibility = View.VISIBLE
+                channelAdapter.selectIndex(channelAdapter.selectedPosition + 1)
+                true
+            }
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> {
+                osdContainer.visibility = View.VISIBLE
+                channelAdapter.selectIndex(channelAdapter.selectedPosition - 1)
+                true
+            }
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { toggleOsd(); true }
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_PROG_BLUE, KeyEvent.KEYCODE_MENU -> { showSettingsDialog(); true }
+            KeyEvent.KEYCODE_PROG_RED -> {
+                val p = player ?: return true
+                p.volume = if (p.volume > 0f) 0f else 1f
+                Toast.makeText(this, if (p.volume == 0f) "Son coupé" else "Son activé", Toast.LENGTH_SHORT).show()
+                true
+            }
+            else -> super.onKeyDown(keyCode, event)
+        }
+    }
+
+    override fun onResume() { super.onResume(); clockHandler.post(clockRunnable) }
+    override fun onPause() { super.onPause(); clockHandler.removeCallbacks(clockRunnable); player?.pause() }
+    override fun onDestroy() { super.onDestroy(); player?.release() }
+}
