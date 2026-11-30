@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.comapk/res/android""
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="#0D1726">
@@ -13,20 +13,20 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="IPTV PORTAL / GOGO SETTINGS"
+            android:text="IPTV PORTAL / REGLAGES AVANCES"
             android:textColor="#4DA6FF"
             android:textSize="16sp"
             android:textStyle="bold"
             android:gravity="center"
-            android:paddingBottom="6dp" />
+            android:paddingBottom="4dp" />
 
         <TextView
             android:id="@+id/tvMacAddress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="MAC : 00:1A:79:4B:8E:12 | GOGO-V2"
-            android:textColor="#A0B4CC"
-            android:textSize="12sp"
+            android:text="MAC : 00:1A:79:4B:8E:12 | Serveur : GOGO-V2 | Actif"
+            android:textColor="#80BFFF"
+            android:textSize="11sp"
             android:gravity="center"
             android:paddingBottom="10dp" />
 
@@ -36,7 +36,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center"
-            android:paddingBottom="10dp">
+            android:paddingBottom="8dp">
 
             <RadioButton
                 android:id="@+id/rbGogo"
@@ -71,10 +71,10 @@
             android:textColor="#FFFFFF"
             android:textColorHint="#6C8299"
             android:background="#162438"
-            android:padding="10dp"
-            android:textSize="14sp"
+            android:padding="9dp"
+            android:textSize="13sp"
             android:singleLine="true"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="6dp" />
 
         <EditText
             android:id="@+id/etUsername"
@@ -84,10 +84,10 @@
             android:textColor="#FFFFFF"
             android:textColorHint="#6C8299"
             android:background="#162438"
-            android:padding="10dp"
-            android:textSize="14sp"
+            android:padding="9dp"
+            android:textSize="13sp"
             android:singleLine="true"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="6dp" />
 
         <EditText
             android:id="@+id/etPassword"
@@ -97,10 +97,10 @@
             android:textColor="#FFFFFF"
             android:textColorHint="#6C8299"
             android:background="#162438"
-            android:padding="10dp"
-            android:textSize="14sp"
+            android:padding="9dp"
+            android:textSize="13sp"
             android:singleLine="true"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="6dp" />
 
         <EditText
             android:id="@+id/etM3uFullUrl"
@@ -110,18 +110,66 @@
             android:textColor="#FFFFFF"
             android:textColorHint="#6C8299"
             android:background="#162438"
-            android:padding="10dp"
-            android:textSize="14sp"
+            android:padding="9dp"
+            android:textSize="13sp"
             android:singleLine="true"
             android:visibility="gone"
-            android:layout_marginBottom="10dp" />
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="FORMAT VIDEO &amp; AFFICHAGE OSD :"
+            android:textColor="#A0B4CC"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="end"
-            android:paddingTop="6dp">
+            android:paddingBottom="10dp">
+
+            <Button
+                android:id="@+id/btnToggleAspect"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Ecran : Plein"
+                android:textSize="11sp"
+                android:backgroundTint="#1E3A5F"
+                android:textColor="#FFFFFF"
+                android:layout_marginEnd="6dp" />
+
+            <Button
+                android:id="@+id/btnToggleOsdTimer"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="OSD : Toujours"
+                android:textSize="11sp"
+                android:backgroundTint="#1E3A5F"
+                android:textColor="#FFFFFF"
+                android:layout_marginEnd="6dp" />
+
+            <Button
+                android:id="@+id/btnRefreshPlaylist"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Actualiser"
+                android:textSize="11sp"
+                android:backgroundTint="#1E5631"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end">
 
             <Button
                 android:id="@+id/btnCancelSettings"
@@ -136,7 +184,7 @@
                 android:id="@+id/btnSaveSettings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ACTIVER"
+                android:text="ACTIVER &amp; CHARGER"
                 android:backgroundTint="#0066CC"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
