@@ -5,18 +5,19 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingHorizontal="12dp"
+    android:paddingHorizontal="10dp"
     android:paddingVertical="7dp"
     android:focusable="true"
     android:clickable="true">
 
     <TextView
         android:id="@+id/tvChannelNum"
-        android:layout_width="32dp"
+        android:layout_width="42dp"
         android:layout_height="wrap_content"
         android:text="45"
         android:textColor="#CFD8E3"
-        android:textSize="16sp"
+        android:textSize="15sp"
+        android:singleLine="true"
         android:gravity="end"
         android:paddingEnd="8dp" />
 
