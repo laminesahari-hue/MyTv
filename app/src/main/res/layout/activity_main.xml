@@ -194,7 +194,7 @@
             android:id="@+id/tvEpgDuration"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="36dp"
+            android:layout_marginEnd="85dp"
             android:text="59 Min"
             android:textColor="#D0D8E8"
             android:textSize="13sp"
