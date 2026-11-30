@@ -6,7 +6,7 @@
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:paddingHorizontal="10dp"
-    android:paddingVertical="7dp"
+    android:paddingVertical="13dp"
     android:focusable="true"
     android:clickable="true">
 
