@@ -325,27 +325,99 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
-    private fun switchChannel(index: Int) {
+        private fun switchChannel(index: Int) {
         if (index < 0 || index >= displayedChannels.size) return
         try {
             val ch = displayedChannels[index]
             getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE).edit().putInt("last_channel_index", index).apply()
             findViewById<TextView>(R.id.tvEpgChannelName)?.text = ch.name
-            findViewById<TextView>(R.id.tvEpgNowTitle)?.text = ch.nowTitle
-            findViewById<TextView>(R.id.tvEpgNowTime)?.text = ch.nowTime
-            findViewById<TextView>(R.id.tvEpgNextTitle)?.text = ch.nextTitle
-            findViewById<TextView>(R.id.tvEpgNextTime)?.text = ch.nextTime
-            findViewById<TextView>(R.id.tvEpgTech)?.text = "${ch.techInfo}   [||||| ]"
+            findViewById<TextView>(R.id.tvEpgNowTitle)?.text = "Chargement du programme EPG..."
+            findViewById<TextView>(R.id.tvEpgNowTime)?.text = "--:--"
+            findViewById<TextView>(R.id.tvEpgNextTitle)?.text = ""
+            findViewById<TextView>(R.id.tvEpgNextTime)?.text = "--:--"
+            findViewById<TextView>(R.id.tvEpgTech)?.text = "Détection flux...   [||||| ]"
             rvChannels.scrollToPosition(index)
 
             player?.setMediaItem(MediaItem.fromUri(ch.streamUrl))
             player?.prepare()
             player?.play()
             scheduleOsdHide()
+
+            player?.addListener(object : androidx.media3.common.Player.Listener {
+                override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
+                    if (videoSize.height > 0) {
+                        val quality = when {
+                            videoSize.height >= 2160 -> "4K UHD 2160p"
+                            videoSize.height >= 1080 -> "FHD 1080p"
+                            videoSize.height >= 720 -> "HD 720p"
+                            else -> "SD ${videoSize.height}p"
+                        }
+                        findViewById<TextView>(R.id.tvEpgTech)?.text = "$quality (${videoSize.width}x${videoSize.height}) | IPTV   [||||| ]"
+                    }
+                }
+            })
+
+            fetchRealEpg(ch.streamUrl, ch.name)
         } catch (_: Exception) {
             Toast.makeText(this, "Flux indisponible", Toast.LENGTH_SHORT).show()
         }
     }
+
+    private fun fetchRealEpg(streamUrl: String, fallbackName: String) {
+        Thread {
+            try {
+                val uri = android.net.Uri.parse(streamUrl)
+                val segments = uri.pathSegments
+                if (segments.size >= 3) {
+                    val user = segments[segments.size - 3]
+                    val pass = segments[segments.size - 2]
+                    val streamId = segments[segments.size - 1].substringBefore(".")
+                    val base = "${uri.scheme}://${uri.authority}"
+                    val epgUrl = "$base/player_api.php?username=$user&password=$pass&action=get_short_epg&stream_id=$streamId&limit=2"
+
+                    val jsonText = (URL(epgUrl).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 5000
+                        readTimeout = 5000
+                    }.inputStream.bufferedReader().readText()
+
+                    val root = org.json.JSONObject(jsonText)
+                    val listings = root.optJSONArray("epg_listings")
+                    if (listings != null && listings.length() > 0) {
+                        val nowObj = listings.getJSONObject(0)
+                        val nowTitle = String(android.util.Base64.decode(nowObj.optString("title"), android.util.Base64.DEFAULT))
+                        val nowStart = nowObj.optString("start").substringAfter(" ").take(5)
+                        val nowEnd = nowObj.optString("end").substringAfter(" ").take(5)
+
+                        var nextTitle = "Programme suivant"
+                        var nextTime = "À suivre"
+                        if (listings.length() > 1) {
+                            val nextObj = listings.getJSONObject(1)
+                            nextTitle = String(android.util.Base64.decode(nextObj.optString("title"), android.util.Base64.DEFAULT))
+                            val nStart = nextObj.optString("start").substringAfter(" ").take(5)
+                            val nEnd = nextObj.optString("end").substringAfter(" ").take(5)
+                            nextTime = "$nStart - $nEnd"
+                        }
+
+                        runOnUiThread {
+                            findViewById<TextView>(R.id.tvEpgNowTitle)?.text = nowTitle
+                            findViewById<TextView>(R.id.tvEpgNowTime)?.text = "$nowStart - $nowEnd"
+                            findViewById<TextView>(R.id.tvEpgNextTitle)?.text = nextTitle
+                            findViewById<TextView>(R.id.tvEpgNextTime)?.text = nextTime
+                        }
+                        return@Thread
+                    }
+                }
+            } catch (_: Exception) { }
+
+            runOnUiThread {
+                findViewById<TextView>(R.id.tvEpgNowTitle)?.text = "Direct : $fallbackName"
+                findViewById<TextView>(R.id.tvEpgNowTime)?.text = "En cours"
+                findViewById<TextView>(R.id.tvEpgNextTitle)?.text = "Aucune info EPG disponible"
+                findViewById<TextView>(R.id.tvEpgNextTime)?.text = "--:--"
+            }
+        }.start()
+    }
+
 
     private fun scheduleOsdHide() {
         clockHandler.removeCallbacks(hideOsdRunnable)
