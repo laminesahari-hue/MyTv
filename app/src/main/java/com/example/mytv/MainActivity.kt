@@ -326,7 +326,7 @@ class MainActivity : AppCompatActivity() {
                 toggleOsd()
                 true
             }
-            KeyEvent.KEYCODE_PROG_BLUE, KeyEvent.KEYCODE_MENU -> {
+          KeyEvent.KEYCODE_DPAD_RIGHT,KeyEvent.KEYCODE_PROG_BLUE, KeyEvent.KEYCODE_MENU -> {
                 showSettingsDialog()
                 true
             }
