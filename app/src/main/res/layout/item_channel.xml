@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/itemRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="7dp"
+    android:focusable="true"
+    android:clickable="true">
+
+    <TextView
+        android:id="@+id/tvChannelNum"
+        android:layout_width="32dp"
+        android:layout_height="wrap_content"
+        android:text="45"
+        android:textColor="#CFD8E3"
+        android:textSize="16sp"
+        android:gravity="end"
+        android:paddingEnd="8dp" />
+
+    <View
+        android:id="@+id/vDivider"
+        android:layout_width="1dp"
+        android:layout_height="22dp"
+        android:background="#40FFFFFF"
+        android:layout_marginEnd="8dp" />
+
+    <TextView
+        android:id="@+id/tvChannelBadge"
+        android:layout_width="44dp"
+        android:layout_height="30dp"
+        android:background="#141C2B"
+        android:gravity="center"
+        android:text="SKY"
+        android:textColor="#FFFFFF"
+        android:textSize="9sp"
+        android:textStyle="bold"
+        android:layout_marginEnd="10dp" />
+
+    <TextView
+        android:id="@+id/tvChannelName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="SkyNewsArabia"
+        android:textColor="#E6ECF5"
+        android:textSize="15sp"
+        android:singleLine="true"
+        android:ellipsize="end" />
+
+</LinearLayout>
