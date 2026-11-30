@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.comapk/res/android""
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="#0D1726">
@@ -24,7 +24,7 @@
             android:id="@+id/tvMacAddress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="MAC : 00:1A:79:4B:8E:12 | Serveur : GOGO-V2 | Actif"
+            android:text="MAC : 00:1A:79:4B:8E:12 | Serveur : GOGO-V2"
             android:textColor="#80BFFF"
             android:textSize="11sp"
             android:gravity="center"
@@ -75,8 +75,7 @@
             android:textSize="13sp"
             android:singleLine="true"
             android:layout_marginBottom="6dp" />
-
-        <EditText
+                <EditText
             android:id="@+id/etUsername"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -115,16 +114,6 @@
             android:singleLine="true"
             android:visibility="gone"
             android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="FORMAT VIDEO &amp; AFFICHAGE OSD :"
-            android:textColor="#A0B4CC"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -184,7 +173,7 @@
                 android:id="@+id/btnSaveSettings"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ACTIVER &amp; CHARGER"
+                android:text="ACTIVER"
                 android:backgroundTint="#0066CC"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
