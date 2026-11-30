@@ -235,3 +235,12 @@
             android:background="#040914"
             android:gravity="end|center_vertical"
             android:paddingEnd="20dp"
+            android:text="AUDIO      RECHERCHER      LISTE DES CHAINES"
+            android:textColor="#D0D8E8"
+            android:textSize="11sp"
+            app:layout_constraintBottom_toBottomOf="@id/epgBackground"
+            app:layout_constraintStart_toStartOf="@id/epgBackground"
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
