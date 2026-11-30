@@ -28,55 +28,36 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <LinearLayout
-            android:id="@+id/topRightWatermark"
+        <TextView
+            android:id="@+id/tvWatermarkCat"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="end"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="28dp"
             android:layout_marginEnd="32dp"
+            android:background="#E6FFFFFF"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="SPORTS HD"
+            android:textColor="#111111"
+            android:textSize="11sp"
+            android:textStyle="bold"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
+            app:layout_constraintEnd_toEndOf="parent" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="251.18.8"
-                android:textColor="#B3FFFFFF"
-                android:textSize="10sp"
-                android:layout_marginBottom="2dp" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:background="#E6FFFFFF">
-
-                <TextView
-                    android:id="@+id/tvWatermarkBrand"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="#5C2D91"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="beIN"
-                    android:textColor="#FFFFFF"
-                    android:textStyle="bold|italic"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:id="@+id/tvWatermarkCat"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:text="SPORTS HD"
-                    android:textColor="#111111"
-                    android:textStyle="bold"
-                    android:textSize="11sp" />
-            </LinearLayout>
-        </LinearLayout>
+        <TextView
+            android:id="@+id/tvWatermarkBrand"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="#5C2D91"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="beIN"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold|italic"
+            app:layout_constraintTop_toTopOf="@id/tvWatermarkCat"
+            app:layout_constraintBottom_toBottomOf="@id/tvWatermarkCat"
+            app:layout_constraintEnd_toStartOf="@id/tvWatermarkCat" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvChannels"
@@ -89,149 +70,168 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
-        <LinearLayout
-            android:id="@+id/epgBanner"
+        <View
+            android:id="@+id/epgBackground"
             android:layout_width="0dp"
             android:layout_height="170dp"
-            android:orientation="vertical"
             android:background="#EB081428"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/rvChannels"
-            app:layout_constraintEnd_toEndOf="parent">
+            app:layout_constraintEnd_toEndOf="parent" />
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="2dp"
-                android:background="#1E62B5" />
+        <View
+            android:id="@+id/epgTopLine"
+            android:layout_width="0dp"
+            android:layout_height="2dp"
+            android:background="#1E62B5"
+            app:layout_constraintTop_toTopOf="@id/epgBackground"
+            app:layout_constraintStart_toStartOf="@id/epgBackground"
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingHorizontal="20dp"
-                android:paddingTop="6dp"
-                android:paddingBottom="4dp">
+        <TextView
+            android:id="@+id/tvEpgChannelName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="8dp"
+            android:text="SkyNewsArabia"
+            android:textColor="#FFFFFF"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            app:layout_constraintTop_toBottomOf="@id/epgTopLine"
+            app:layout_constraintStart_toStartOf="@id/epgBackground"
+            app:layout_constraintEnd_toStartOf="@id/tvBadges" />
 
-                <TextView
-                    android:id="@+id/tvEpgChannelName"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="SkyNewsArabia"
-                    android:textColor="#FFFFFF"
-                    android:textSize="24sp"
-                    android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvBadges"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="20dp"
+            android:background="#334DA6FF"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="TXT | SUB | EPG | IP"
+            android:textColor="#4DA6FF"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            app:layout_constraintTop_toTopOf="@id/tvEpgChannelName"
+            app:layout_constraintBottom_toBottomOf="@id/tvEpgChannelName"
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="TXT"
-                    android:textColor="#FF4D4D"
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    android:paddingHorizontal="5dp"
-                    android:paddingVertical="2dp"
-                    android:background="#33FF4D4D"
-                    android:layout_marginEnd="6dp" />
+        <View
+            android:id="@+id/epgNowBarBg"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_marginTop="6dp"
+            android:background="#0059B3"
+            app:layout_constraintTop_toBottomOf="@id/tvEpgChannelName"
+            app:layout_constraintStart_toStartOf="@id/epgBackground"
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="SUB"
-                    android:textColor="#33CC33"
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    android:paddingHorizontal="5dp"
-                    android:paddingVertical="2dp"
-                    android:background="#3333CC33"
-                    android:layout_marginEnd="6dp" />
+        <TextView
+            android:id="@+id/tvEpgNowTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="12dp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:text="Salle de presse - partie 1 22h00 : ep 500"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            app:layout_constraintTop_toTopOf="@id/epgNowBarBg"
+            app:layout_constraintBottom_toBottomOf="@id/epgNowBarBg"
+            app:layout_constraintStart_toStartOf="@id/epgNowBarBg"
+            app:layout_constraintEnd_toStartOf="@id/tvEpgNowTime" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="EPG | IP"
-                    android:textColor="#4DA6FF"
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    android:paddingHorizontal="6dp"
-                    android:paddingVertical="2dp"
-                    android:background="#334DA6FF" />
-            </LinearLayout>
+        <TextView
+            android:id="@+id/tvEpgNowTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="20dp"
+            android:text="18:00 - 18:59"
+            android:textColor="#E6F2FF"
+            android:textSize="14sp"
+            app:layout_constraintTop_toTopOf="@id/epgNowBarBg"
+            app:layout_constraintBottom_toBottomOf="@id/epgNowBarBg"
+            app:layout_constraintEnd_toEndOf="@id/epgNowBarBg" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:background="#0059B3"
-                android:paddingHorizontal="20dp"
-                android:paddingVertical="5dp">
+        <TextView
+            android:id="@+id/tvEpgNextTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="12dp"
+            android:singleLine="true"
+            android:text="Salle de presse - partie 2 23h00 : ep 500"
+            android:textColor="#D0D8E8"
+            android:textSize="13sp"
+            app:layout_constraintTop_toBottomOf="@id/epgNowBarBg"
+            app:layout_constraintStart_toStartOf="@id/epgBackground"
+            app:layout_constraintEnd_toStartOf="@id/tvEpgDuration" />
 
-                <TextView
-                    android:id="@+id/tvEpgNowTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Salle de presse - partie 1 22h00 : ep 500"
-                    android:textColor="#FFFFFF"
-                    android:textSize="16sp"
-                    android:singleLine="true"
-                    android:ellipsize="end" />
+        <TextView
+            android:id="@+id/tvEpgTech"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="6dp"
+            android:text="FHD 1080p | H.265 | IPTV   [||||| ]"
+            android:textColor="#80BFFF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            app:layout_constraintTop_toBottomOf="@id/tvEpgNextTitle"
+            app:layout_constraintStart_toStartOf="@id/epgBackground" />
 
-                <TextView
-                    android:id="@+id/tvEpgNowTime"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="18:00 - 18:59"
-                    android:textColor="#E6F2FF"
-                    android:textSize="14sp" />
-            </LinearLayout>
+        <TextView
+            android:id="@+id/tvEpgDuration"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="36dp"
+            android:text="59 Min"
+            android:textColor="#D0D8E8"
+            android:textSize="13sp"
+            app:layout_constraintTop_toTopOf="@id/tvEpgNextTitle"
+            app:layout_constraintEnd_toStartOf="@id/tvClockTime" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:orientation="horizontal"
-                android:paddingHorizontal="20dp"
-                android:paddingVertical="4dp">
+        <TextView
+            android:id="@+id/tvEpgNextTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="18:59 - 20:00"
+            android:textColor="#D0D8E8"
+            android:textSize="13sp"
+            app:layout_constraintTop_toTopOf="@id/tvEpgTech"
+            app:layout_constraintStart_toStartOf="@id/tvEpgDuration" />
 
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1.6"
-                    android:orientation="vertical"
-                    android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/tvClockTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="20dp"
+            android:text="23:38"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            app:layout_constraintTop_toTopOf="@id/tvEpgNextTitle"
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
 
-                    <TextView
-                        android:id="@+id/tvEpgNextTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Salle de presse - partie 2 23h00 : ep 500"
-                        android:textColor="#D0D8E8"
-                        android:textSize="13sp"
-                        android:singleLine="true" />
+        <TextView
+            android:id="@+id/tvClockDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="20dp"
+            android:text="30/11/2026"
+            android:textColor="#CFD8E3"
+            android:textSize="12sp"
+            app:layout_constraintTop_toBottomOf="@id/tvClockTime"
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
 
-                    <TextView
-                        android:id="@+id/tvEpgTech"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="FHD 1080p | H.265 | IPTV   [||||| ]"
-                        android:textColor="#80BFFF"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="0.8"
-                    android:orientation="vertical"
-                    android:gravity="center_vertical">
-
-                    <TextView
-                        android:id="@+id/tvEpgDuration"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="59 Min"
+        <TextView
+            android:id="@+id/tvRemoteHints"
+            android:layout_width="0dp"
+            android:layout_height="24dp"
+            android:background="#040914"
+            android:gravity="end|center_vertical"
+            android:paddingEnd="20dp"
