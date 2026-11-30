@@ -365,29 +365,36 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvClockDate)?.text = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(now)
     }
 
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         return when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> {
-                osdContainer.visibility = View.VISIBLE
-                channelAdapter.selectIndex(channelAdapter.selectedPosition + 1)
-                true
-            }
-            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> {
+            KeyEvent.KEYCODE_CHANNEL_UP -> {
                 osdContainer.visibility = View.VISIBLE
                 channelAdapter.selectIndex(channelAdapter.selectedPosition - 1)
                 true
             }
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { toggleOsd(); true }
-            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_PROG_BLUE, KeyEvent.KEYCODE_MENU -> { showSettingsDialog(); true }
+            KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                osdContainer.visibility = View.VISIBLE
+                channelAdapter.selectIndex(channelAdapter.selectedPosition + 1)
+                true
+            }
+            KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_PROG_BLUE -> {
+                showSettingsDialog()
+                true
+            }
             KeyEvent.KEYCODE_PROG_RED -> {
                 val p = player ?: return true
                 p.volume = if (p.volume > 0f) 0f else 1f
                 Toast.makeText(this, if (p.volume == 0f) "Son coupé" else "Son activé", Toast.LENGTH_SHORT).show()
                 true
             }
+            KeyEvent.KEYCODE_BACK -> {
+                osdContainer.visibility = if (osdContainer.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                true
+            }
             else -> super.onKeyDown(keyCode, event)
         }
     }
+
 
     override fun onResume() { super.onResume(); clockHandler.post(clockRunnable) }
     override fun onPause() { super.onPause(); clockHandler.removeCallbacks(clockRunnable); player?.pause() }
