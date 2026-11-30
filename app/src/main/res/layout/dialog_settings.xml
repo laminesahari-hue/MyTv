@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#0D1726">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="IPTV PORTAL / GOGO SETTINGS"
+            android:textColor="#4DA6FF"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:paddingBottom="6dp" />
+
+        <TextView
+            android:id="@+id/tvMacAddress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="MAC : 00:1A:79:4B:8E:12 | GOGO-V2"
+            android:textColor="#A0B4CC"
+            android:textSize="12sp"
+            android:gravity="center"
+            android:paddingBottom="10dp" />
+
+        <RadioGroup
+            android:id="@+id/rgMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:paddingBottom="10dp">
+
+            <RadioButton
+                android:id="@+id/rbGogo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Code GOGO"
+                android:textColor="#FFFFFF"
+                android:checked="true"
+                android:layout_marginEnd="12dp" />
+
+            <RadioButton
+                android:id="@+id/rbXtream"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Xtream"
+                android:textColor="#FFFFFF"
+                android:layout_marginEnd="12dp" />
+
+            <RadioButton
+                android:id="@+id/rbM3u"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lien M3U"
+                android:textColor="#FFFFFF" />
+        </RadioGroup>
+
+        <EditText
+            android:id="@+id/etServerUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="URL Serveur (http://serveur:8080)"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6C8299"
+            android:background="#162438"
+            android:padding="10dp"
+            android:textSize="14sp"
+            android:singleLine="true"
+            android:layout_marginBottom="8dp" />
+
+        <EditText
+            android:id="@+id/etUsername"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Code GOGO ou Utilisateur"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6C8299"
+            android:background="#162438"
+            android:padding="10dp"
+            android:textSize="14sp"
+            android:singleLine="true"
+            android:layout_marginBottom="8dp" />
+
+        <EditText
+            android:id="@+id/etPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Mot de passe (vide si Code GOGO)"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6C8299"
+            android:background="#162438"
+            android:padding="10dp"
+            android:textSize="14sp"
+            android:singleLine="true"
+            android:layout_marginBottom="8dp" />
+
+        <EditText
+            android:id="@+id/etM3uFullUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Lien M3U complet (http://...)"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6C8299"
+            android:background="#162438"
+            android:padding="10dp"
+            android:textSize="14sp"
+            android:singleLine="true"
+            android:visibility="gone"
+            android:layout_marginBottom="10dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="end"
+            android:paddingTop="6dp">
+
+            <Button
+                android:id="@+id/btnCancelSettings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="FERMER"
+                android:backgroundTint="#334155"
+                android:textColor="#FFFFFF"
+                android:layout_marginEnd="10dp" />
+
+            <Button
+                android:id="@+id/btnSaveSettings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ACTIVER"
+                android:backgroundTint="#0066CC"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>
