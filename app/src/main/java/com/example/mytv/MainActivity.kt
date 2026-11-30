@@ -202,10 +202,22 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            prefs.edit()
+                        prefs.edit()
                 .putString("server", etServer.text.toString().trim())
                 .putString("user", etUser.text.toString().trim())
-                    private fun loadM3uPlaylist(m3uUrl: String) {
+                .putString("pass", etPass.text.toString().trim())
+                .putString("m3u_url", finalUrl)
+                .apply()
+
+            dialog.dismiss()
+            loadM3uPlaylist(finalUrl)
+        }
+
+        dialog.show()
+    }
+
+    private fun loadM3uPlaylist(m3uUrl: String) {
+
         Toast.makeText(this, "Connexion au serveur GOGO / IPTV...", Toast.LENGTH_SHORT).show()
         Thread {
             try {
