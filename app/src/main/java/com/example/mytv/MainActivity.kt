@@ -20,6 +20,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.text.SimpleDateFormat
@@ -33,49 +34,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var osdContainer: View
     private lateinit var rvChannels: RecyclerView
     private lateinit var adapter: ChannelAdapter
-
-    private val defaultChannels = listOf(
-        Channel(38, "SkySp Fball", "SKY\nFBALL", "#0055A5", "SKY", "FOOTBALL HD",
-            "Premier League : Arsenal vs Man City", "17:30 - 19:30",
-            "Post-Match Analysis", "19:30 - 20:30", "120 Min", "FHD 1080p | H.265 | IPTV",
-            "https://mux.dev"),
-        Channel(39, "SkySp News", "SKY\nNEWS", "#C0392B", "SKY", "SPORTS NEWS",
-            "Transfer Centre & Breaking News", "18:00 - 19:00",
-            "Good Evening Sports Report", "19:00 - 20:00", "60 Min", "FHD 1080p | H.264 | IPTV",
-            "https://googleapis.com"),
-        Channel(40, "SkySp Golf", "SKY\nGOLF", "#1E8449", "SKY", "GOLF HD",
-            "DP World Tour Championship", "16:00 - 19:00",
-            "Golfing World Weekly", "19:00 - 19:30", "180 Min", "FHD 1080p | H.265 | IPTV",
-            "https://googleapis.com"),
-        Channel(41, "SkySp Golf HD", "SKY\nGOLF", "#1E8449", "SKY", "GOLF UHD",
-            "PGA Tour Highlights", "18:00 - 19:00",
-            "Inside the PGA Tour", "19:00 - 19:30", "60 Min", "4K UHD | HEVC | IPTV",
-            "https://googleapis.com"),
-        Channel(42, "Sky Sports F1", "SKY\nF1", "#D32F2F", "SKY", "SPORTS F1",
-            "Grand Prix - Qualifications", "17:00 - 18:30",
-            "Ted's Qualifying Notebook", "18:30 - 19:00", "90 Min", "FHD 1080p | H.265 | IPTV",
-            "https://googleapis.com"),
-        Channel(43, "Sky Crime 1", "SKY\nCRIME", "#D68910", "SKY", "CRIME",
-            "Dossiers Criminels : L'enquête", "18:00 - 19:00",
-            "Cold Case Files - S04E08", "19:00 - 20:00", "60 Min", "HD 720p | H.264 | IPTV",
-            "https://googleapis.com"),
-        Channel(44, "Sky Witness", "SKY\nWITNESS", "#2980B9", "SKY", "WITNESS",
-            "The Rookie - Saison 6 Ep 4", "18:00 - 18:55",
-            "Law & Order: SVU", "18:55 - 19:50", "55 Min", "FHD 1080p | H.265 | IPTV",
-            "https://googleapis.com"),
-        Channel(45, "SkyNewsArabia", "SKY\nNEWS", "#B71C1C", "beIN", "SPORTS HD",
-            "Salle de presse - partie 1 22h00 : ep 500", "18:00 - 18:59",
-            "Salle de presse - partie 2 23h00 : ep 500", "18:59 - 20:00", "59 Min", "FHD 1080p | H.265 | IPTV",
-            "https://mux.dev"),
-        Channel(46, "SkySp Mix", "SKY\nMIX", "#2C3E50", "SKY", "SPORTS MIX",
-            "Champions Cup Rugby", "18:00 - 19:00",
-            "World Darts Championship", "19:00 - 21:00", "60 Min", "FHD 1080p | H.265 | IPTV",
-            "https://googleapis.com"),
-        Channel(47, "Star Gold HD", "★\nSTAR", "#8E44AD", "STAR", "GOLD HD",
-            "Cinéma Bollywood : Soirée Spéciale", "17:30 - 20:30",
-            "Bollywood Box Office", "20:30 - 21:00", "180 Min", "FHD 1080p | H.265 | IPTV",
-            "https://googleapis.com")
-    )
 
     private val currentChannels = mutableListOf<Channel>()
 
@@ -99,17 +57,13 @@ class MainActivity : AppCompatActivity() {
             player = ExoPlayer.Builder(this).build()
             playerView.player = player
 
-            currentChannels.addAll(defaultChannels)
             adapter = ChannelAdapter(currentChannels) { index ->
                 switchChannel(index)
             }
             rvChannels.layoutManager = LinearLayoutManager(this)
             rvChannels.adapter = adapter
 
-            // Clic court sur la vidéo : affiche/masque l'interface OSD
             playerView.setOnClickListener { toggleOsd() }
-
-            // Appui long sur la vidéo OU clic sur la barre du bas : ouvre Réglages GOGO
             playerView.setOnLongClickListener {
                 showSettingsDialog()
                 true
@@ -119,13 +73,25 @@ class MainActivity : AppCompatActivity() {
                 setOnClickListener { showSettingsDialog() }
             }
 
-            // Charger l'abonnement sauvegardé s'il existe
             val prefs = getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE)
             val savedM3u = prefs.getString("m3u_url", null)
+            val lastIndex = prefs.getInt("last_channel_index", 0)
+            val cacheFile = File(filesDir, "cached_playlist.m3u")
+
             if (!savedM3u.isNullOrBlank()) {
-                loadM3uPlaylist(savedM3u)
+                if (cacheFile.exists()) {
+                    val cachedChannels = parseM3uLines(cacheFile.readLines())
+                    if (cachedChannels.isNotEmpty()) {
+                        val safeIdx = lastIndex.coerceIn(0, cachedChannels.size - 1)
+                        adapter.updateChannels(cachedChannels, safeIdx)
+                        switchChannel(safeIdx)
+                    }
+                }
+                loadM3uPlaylist(savedM3u, keepCurrentIndex = cacheFile.exists())
             } else {
-                adapter.selectIndex(7)
+                findViewById<TextView>(R.id.tvEpgChannelName)?.text = "Aucun abonnement"
+                findViewById<TextView>(R.id.tvEpgNowTitle)?.text = "Entrez votre code GOGO ou lien M3U"
+                showSettingsDialog()
             }
         } catch (e: Exception) {
             Toast.makeText(this, "Erreur: ${e.message}", Toast.LENGTH_LONG).show()
@@ -202,162 +168,75 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-                        prefs.edit()
+            prefs.edit()
                 .putString("server", etServer.text.toString().trim())
                 .putString("user", etUser.text.toString().trim())
                 .putString("pass", etPass.text.toString().trim())
                 .putString("m3u_url", finalUrl)
+                .putInt("last_channel_index", 0)
                 .apply()
 
             dialog.dismiss()
-            loadM3uPlaylist(finalUrl)
+            loadM3uPlaylist(finalUrl, keepCurrentIndex = false)
         }
 
         dialog.show()
     }
 
-    private fun loadM3uPlaylist(m3uUrl: String) {
+    private fun parseM3uLines(lines: List<String>): List<Channel> {
+        val parsed = mutableListOf<Channel>()
+        var currentName = "Chaîne IPTV"
+        var counter = 1
 
-        Toast.makeText(this, "Connexion au serveur GOGO / IPTV...", Toast.LENGTH_SHORT).show()
+        for (line in lines) {
+            val trimmed = line.trim()
+            if (trimmed.startsWith("#EXTINF:")) {
+                val commaIdx = trimmed.lastIndexOf(',')
+                if (commaIdx != -1 && commaIdx + 1 < trimmed.length) {
+                    currentName = trimmed.substring(commaIdx + 1).trim()
+                }
+            } else if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+                val badge = currentName.take(4).uppercase(Locale.getDefault())
+                parsed.add(
+                    Channel(
+                        number = counter++,
+                        name = currentName,
+                        badgeText = badge,
+                        badgeColor = "#0055A5",
+                        watermarkBrand = "GOGO",
+                        watermarkCat = "IPTV HD",
+                        nowTitle = "Diffusion en direct - $currentName",
+                        nowTime = "En cours",
+                        nextTitle = "Programme suivant",
+                        nextTime = "À suivre",
+                        duration = "LIVE",
+                        techInfo = "FHD 1080p | H.265 | IPTV",
+                        streamUrl = trimmed
+                    )
+                )
+            }
+        }
+        return parsed
+    }
+
+    private fun loadM3uPlaylist(m3uUrl: String, keepCurrentIndex: Boolean) {
+        if (!keepCurrentIndex) {
+            Toast.makeText(this, "Connexion au serveur GOGO / IPTV...", Toast.LENGTH_SHORT).show()
+        }
         Thread {
             try {
                 val conn = URL(m3uUrl).openConnection() as HttpURLConnection
                 conn.connectTimeout = 10000
                 conn.readTimeout = 15000
-                val lines = conn.inputStream.bufferedReader().readLines()
+                val rawText = conn.inputStream.bufferedReader().readText()
+                val lines = rawText.lines()
+                val parsed = parseM3uLines(lines)
 
-                val parsed = mutableListOf<Channel>()
-                var currentName = "Chaîne IPTV"
-                var counter = 1
-
-                for (line in lines) {
-                    val trimmed = line.trim()
-                    if (trimmed.startsWith("#EXTINF:")) {
-                        val commaIdx = trimmed.lastIndexOf(',')
-                        if (commaIdx != -1 && commaIdx + 1 < trimmed.length) {
-                            currentName = trimmed.substring(commaIdx + 1).trim()
-                        }
-                    } else if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-                        val badge = currentName.take(4).uppercase(Locale.getDefault())
-                        parsed.add(
-                            Channel(
-                                number = counter++,
-                                name = currentName,
-                                badgeText = badge,
-                                badgeColor = "#0055A5",
-                                watermarkBrand = "GOGO",
-                                watermarkCat = "IPTV HD",
-                                nowTitle = "Diffusion en direct - $currentName",
-                                nowTime = "En cours",
-                                nextTitle = "Programme suivant",
-                                nextTime = "À suivre",
-                                duration = "LIVE",
-                                techInfo = "FHD 1080p | H.265 | IPTV",
-                                streamUrl = trimmed
-                            )
-                        )
-                    }
+                if (parsed.isNotEmpty()) {
+                    File(filesDir, "cached_playlist.m3u").writeText(rawText)
                 }
 
                 runOnUiThread {
                     if (parsed.isNotEmpty()) {
-                        adapter.updateChannels(parsed, 0)
-                        switchChannel(0)
-                        Toast.makeText(this, "${parsed.size} chaînes chargées !", Toast.LENGTH_LONG).show()
-                    } else {
-                        Toast.makeText(this, "Aucune chaîne trouvée", Toast.LENGTH_LONG).show()
-                    }
-                }
-            } catch (e: Exception) {
-                runOnUiThread {
-                    Toast.makeText(this, "Erreur serveur : ${e.message}", Toast.LENGTH_LONG).show()
-                }
-            }
-        }.start()
-    }
-
-    private fun switchChannel(index: Int) {
-        if (index < 0 || index >= currentChannels.size) return
-        try {
-            val ch = currentChannels[index]
-            findViewById<TextView>(R.id.tvEpgChannelName)?.text = ch.name
-            findViewById<TextView>(R.id.tvEpgNowTitle)?.text = ch.nowTitle
-            findViewById<TextView>(R.id.tvEpgNowTime)?.text = ch.nowTime
-            findViewById<TextView>(R.id.tvEpgNextTitle)?.text = ch.nextTitle
-            findViewById<TextView>(R.id.tvEpgNextTime)?.text = ch.nextTime
-            findViewById<TextView>(R.id.tvEpgDuration)?.text = ch.duration
-            findViewById<TextView>(R.id.tvEpgTech)?.text = "${ch.techInfo}   [||||| ]"
-            findViewById<TextView>(R.id.tvWatermarkBrand)?.text = ch.watermarkBrand
-            findViewById<TextView>(R.id.tvWatermarkCat)?.text = ch.watermarkCat
-            rvChannels.scrollToPosition(index)
-
-            val mediaItem = MediaItem.fromUri(ch.streamUrl)
-            player?.setMediaItem(mediaItem)
-            player?.prepare()
-            player?.play()
-        } catch (_: Exception) {
-            Toast.makeText(this, "Flux indisponible", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    private fun toggleOsd() {
-        osdContainer.visibility = if (osdContainer.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-    }
-
-    private fun updateClock() {
-        val now = Date()
-        findViewById<TextView>(R.id.tvClockTime)?.text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(now)
-        findViewById<TextView>(R.id.tvClockDate)?.text = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(now)
-    }
-
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        return when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> {
-                osdContainer.visibility = View.VISIBLE
-                adapter.selectIndex(adapter.selectedPosition + 1)
-                true
-            }
-            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> {
-                osdContainer.visibility = View.VISIBLE
-                adapter.selectIndex(adapter.selectedPosition - 1)
-                true
-            }
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-                toggleOsd()
-                true
-            }
-          KeyEvent.KEYCODE_DPAD_RIGHT,KeyEvent.KEYCODE_PROG_BLUE, KeyEvent.KEYCODE_MENU -> {
-                showSettingsDialog()
-                true
-            }
-            KeyEvent.KEYCODE_PROG_RED -> {
-                val p = player ?: return true
-                p.volume = if (p.volume > 0f) 0f else 1f
-                Toast.makeText(this, if (p.volume == 0f) "Son coupé" else "Son activé", Toast.LENGTH_SHORT).show()
-                true
-            }
-            KeyEvent.KEYCODE_PROG_GREEN -> {
-                toggleOsd()
-                true
-            }
-            else -> super.onKeyDown(keyCode, event)
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        clockHandler.post(clockRunnable)
-    }
-
-    override fun onPause() {
-        super.onPause()
-        clockHandler.removeCallbacks(clockRunnable)
-        player?.pause()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        player?.release()
-    }
-        }
-        
+                        val prefs = getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE)
+                        val targetIndex = if (keepCurrentIndex) {
