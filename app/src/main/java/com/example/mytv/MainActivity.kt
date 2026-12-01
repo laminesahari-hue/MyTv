@@ -101,12 +101,8 @@ player = ExoPlayer.Builder(this, renderersFactory)
 
             setupMenuTabs()
 
-            playerView.setOnClickListener { toggleOsd() }
-            playerView.setOnLongClickListener { showSettingsDialog(); true }
-            findViewById<TextView>(R.id.tvRemoteHints)?.apply {
-                text = "AUDIO  |  RECHERCHER  |  REGLAGES GOGO"
-                setOnClickListener { showSettingsDialog() }
-            }
+            findViewById<TextView>(R.id.tvRemoteHints)?.visibility = View.GONE
+
 
             val prefs = getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE)
             osdTimeoutMs = prefs.getLong("osd_timeout", 0L)
@@ -126,7 +122,8 @@ player = ExoPlayer.Builder(this, renderersFactory)
                 loadM3uPlaylist(savedM3u, keepCurrentIndex = cacheFile.exists())
             } else {
                 findViewById<TextView>(R.id.tvEpgChannelName)?.text = "Aucun abonnement"
-                findViewById<TextView>(R.id.tvEpgNowTitle)?.text = "Entrez votre code GOGO ou lien M3U"
+                findViewById<TextView>(R.id.tvEpgNowTitle)?.text = "Entrez votre code d'activation ou lien M3U"
+                
                 showSettingsDialog()
             }
         } catch (e: Exception) {
@@ -359,7 +356,8 @@ player = ExoPlayer.Builder(this, renderersFactory)
                         name = currentName,
                         badgeText = badge,
                         badgeColor = "#0055A5",
-                        watermarkBrand = "GOGO",
+                        watermarkBrand = "MYTV",
+                        
                         watermarkCat = currentGroup,
                         nowTitle = "Diffusion en direct - $currentName",
                         nowTime = "En cours",
@@ -595,7 +593,7 @@ player = ExoPlayer.Builder(this, renderersFactory)
         findViewById<TextView>(R.id.tvClockDate)?.text = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(now)
     }
 
-                override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+                    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (osdContainer.visibility != View.VISIBLE) {
             when (keyCode) {
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> {
@@ -615,7 +613,23 @@ player = ExoPlayer.Builder(this, renderersFactory)
                 }
             }
         }
+        scheduleOsdHide()
         return when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                val sidebar = findViewById<View>(R.id.menuSidebar)
+                when {
+                    sidebar?.hasFocus() == true -> rvGroups.requestFocus()
+                    rvGroups.hasFocus() -> rvChannels.requestFocus()
+                }
+                true
+            }
+            KeyEvent.KEYCODE_DPAD_LEFT -> {
+                when {
+                    rvChannels.hasFocus() -> rvGroups.requestFocus()
+                    rvGroups.hasFocus() -> findViewById<View>(R.id.tabLiveTv)?.requestFocus()
+                }
+                true
+            }
             KeyEvent.KEYCODE_CHANNEL_UP -> {
                 channelAdapter.selectIndex(channelAdapter.selectedPosition - 1)
                 true
