@@ -8,12 +8,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="18dp">
+        android:padding="16dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="MyTv - REGLAGES &amp; ABONNEMENT"
+            android:text="MyTv - PARAMETRES &amp; PERSONNALISATION"
             android:textColor="#4DA6FF"
             android:textSize="16sp"
             android:textStyle="bold"
@@ -24,11 +24,11 @@
             android:id="@+id/tvMacAddress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="MAC : 00:1A:79:4B:8E:12 | Portail IPTV"
-            android:textColor="#80BFFF"
+            android:text="Portail IPTV Multi-Thèmes"
+            android:textColor="#93C5FD"
             android:textSize="11sp"
             android:gravity="center"
-            android:paddingBottom="10dp" />
+            android:paddingBottom="8dp" />
 
         <RadioGroup
             android:id="@+id/rgMode"
@@ -36,16 +36,16 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center"
-            android:paddingBottom="8dp">
+            android:paddingBottom="6dp">
 
             <RadioButton
                 android:id="@+id/rbGogo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Code GOGO"
+                android:text="Code Activation"
                 android:textColor="#FFFFFF"
                 android:checked="true"
-                android:layout_marginEnd="12dp" />
+                android:layout_marginEnd="10dp" />
 
             <RadioButton
                 android:id="@+id/rbXtream"
@@ -53,7 +53,7 @@
                 android:layout_height="wrap_content"
                 android:text="Xtream"
                 android:textColor="#FFFFFF"
-                android:layout_marginEnd="12dp" />
+                android:layout_marginEnd="10dp" />
 
             <RadioButton
                 android:id="@+id/rbM3u"
@@ -71,7 +71,7 @@
             android:textColor="#FFFFFF"
             android:textColorHint="#6C8299"
             android:background="#162438"
-            android:padding="9dp"
+            android:padding="8dp"
             android:textSize="13sp"
             android:singleLine="true"
             android:layout_marginBottom="6dp" />
@@ -79,11 +79,11 @@
             android:id="@+id/etUsername"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Code GOGO ou Utilisateur"
+            android:hint="Code d'activation ou Utilisateur"
             android:textColor="#FFFFFF"
             android:textColorHint="#6C8299"
-          android:text="Code Activation"
-            android:padding="9dp"
+            android:background="#162438"
+            android:padding="8dp"
             android:textSize="13sp"
             android:singleLine="true"
             android:layout_marginBottom="6dp" />
@@ -92,11 +92,11 @@
             android:id="@+id/etPassword"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Mot de passe (vide si Code GOGO)"
             android:hint="Mot de passe (vide si Code seul)"
+            android:textColor="#FFFFFF"
             android:textColorHint="#6C8299"
             android:background="#162438"
-            android:padding="9dp"
+            android:padding="8dp"
             android:textSize="13sp"
             android:singleLine="true"
             android:layout_marginBottom="6dp" />
@@ -109,22 +109,92 @@
             android:textColor="#FFFFFF"
             android:textColorHint="#6C8299"
             android:background="#162438"
-            android:padding="9dp"
+            android:padding="8dp"
             android:textSize="13sp"
             android:singleLine="true"
             android:visibility="gone"
             android:layout_marginBottom="8dp" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="THEMES &amp; COULEURS DE L'INTERFACE :"
+            android:textColor="#A0B4CC"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:paddingBottom="4dp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:paddingBottom="10dp">
+            android:paddingBottom="8dp">
+
+            <Button
+                android:id="@+id/btnThemeBlue"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:text="Bleu"
+                android:textSize="11sp"
+                android:backgroundTint="#0059B3"
+                android:textColor="#FFFFFF"
+                android:layout_marginEnd="4dp" />
+
+            <Button
+                android:id="@+id/btnThemeDark"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:text="Noir"
+                android:textSize="11sp"
+                android:backgroundTint="#27272A"
+                android:textColor="#FFFFFF"
+                android:layout_marginEnd="4dp" />
+
+            <Button
+                android:id="@+id/btnThemeRed"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:text="Rouge"
+                android:textSize="11sp"
+                android:backgroundTint="#B91C1C"
+                android:textColor="#FFFFFF"
+                android:layout_marginEnd="4dp" />
+
+            <Button
+                android:id="@+id/btnThemeGreen"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:text="Vert"
+                android:textSize="11sp"
+                android:backgroundTint="#15803D"
+                android:textColor="#FFFFFF"
+                android:layout_marginEnd="4dp" />
+
+            <Button
+                android:id="@+id/btnThemePurple"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:text="Violet"
+                android:textSize="11sp"
+                android:backgroundTint="#6D28D9"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingBottom="8dp">
 
             <Button
                 android:id="@+id/btnToggleAspect"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="40dp"
                 android:layout_weight="1"
                 android:text="Ecran : Plein"
                 android:textSize="11sp"
@@ -135,7 +205,7 @@
             <Button
                 android:id="@+id/btnToggleOsdTimer"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="40dp"
                 android:layout_weight="1"
                 android:text="OSD : Toujours"
                 android:textSize="11sp"
@@ -146,7 +216,7 @@
             <Button
                 android:id="@+id/btnRefreshPlaylist"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="40dp"
                 android:layout_weight="1"
                 android:text="Actualiser"
                 android:textSize="11sp"
@@ -163,7 +233,7 @@
             <Button
                 android:id="@+id/btnCancelSettings"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="40dp"
                 android:text="FERMER"
                 android:backgroundTint="#334155"
                 android:textColor="#FFFFFF"
@@ -172,8 +242,8 @@
             <Button
                 android:id="@+id/btnSaveSettings"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="ACTIVER"
+                android:layout_height="40dp"
+                android:text="ENREGISTRER"
                 android:backgroundTint="#0066CC"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
