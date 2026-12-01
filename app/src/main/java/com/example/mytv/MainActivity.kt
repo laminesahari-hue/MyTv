@@ -110,7 +110,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupMenuTabs() {
+        private fun setupMenuTabs() {
         val tabs = listOf(
             R.id.tabLiveTv to "TV",
             R.id.tabMovies to "FILMS",
@@ -118,21 +118,31 @@ class MainActivity : AppCompatActivity() {
             R.id.tabEpg to "EPG"
         )
         for ((id, sec) in tabs) {
-            findViewById<TextView>(id)?.setOnClickListener {
+            val tv = findViewById<TextView>(id) ?: continue
+            tv.setOnFocusChangeListener { _, hasFocus ->
+                if (hasFocus) tv.setBackgroundColor(Color.parseColor("#1E62D0"))
+                else if (currentSection != sec) tv.setBackgroundColor(Color.TRANSPARENT)
+            }
+            tv.setOnClickListener {
                 currentSection = sec
                 for ((otherId, _) in tabs) {
                     findViewById<TextView>(otherId)?.setBackgroundColor(Color.TRANSPARENT)
                     findViewById<TextView>(otherId)?.setTextColor(Color.parseColor("#A0B4CC"))
                 }
-                findViewById<TextView>(id)?.setBackgroundColor(Color.parseColor("#0059B3"))
-                findViewById<TextView>(id)?.setTextColor(Color.WHITE)
+                tv.setBackgroundColor(Color.parseColor("#0059B3"))
+                tv.setTextColor(Color.WHITE)
                 refreshGroupsForSection()
             }
         }
-        findViewById<TextView>(R.id.tabSettings)?.setOnClickListener {
-            showSettingsDialog()
+        findViewById<TextView>(R.id.tabSettings)?.apply {
+            setOnFocusChangeListener { _, hasFocus ->
+                setBackgroundColor(if (hasFocus) Color.parseColor("#1E62D0") else Color.TRANSPARENT)
+            }
+            setOnClickListener { showSettingsDialog() }
         }
+        rvChannels.post { rvChannels.requestFocus() }
     }
+
     private fun showSettingsDialog() {
         val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_settings, null)
         val rgMode = dialogView.findViewById<RadioGroup>(R.id.rgMode)
@@ -437,7 +447,14 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvClockDate)?.text = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(now)
     }
 
-        override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+            override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (osdContainer.visibility != View.VISIBLE &&
+            (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER ||
+             keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+            osdContainer.visibility = View.VISIBLE
+            rvChannels.requestFocus()
+            return true
+        }
         return when (keyCode) {
             KeyEvent.KEYCODE_CHANNEL_UP -> {
                 osdContainer.visibility = View.VISIBLE
@@ -461,14 +478,10 @@ class MainActivity : AppCompatActivity() {
             }
             KeyEvent.KEYCODE_BACK -> {
                 osdContainer.visibility = if (osdContainer.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                if (osdContainer.visibility == View.VISIBLE) rvChannels.requestFocus()
                 true
             }
             else -> super.onKeyDown(keyCode, event)
         }
-    }
-
-
-    override fun onResume() { super.onResume(); clockHandler.post(clockRunnable) }
-    override fun onPause() { super.onPause(); clockHandler.removeCallbacks(clockRunnable); player?.pause() }
-    override fun onDestroy() { super.onDestroy(); player?.release() }
-}
+            }
+            
