@@ -282,7 +282,22 @@ player = ExoPlayer.Builder(this, renderersFactory)
             etFullM3u.visibility = if (checkedId == R.id.rbM3u) View.VISIBLE else View.GONE
         }
 
-        val dialog = AlertDialog.Builder(this).setView(dialogView).create()
+                val focusHighlight = View.OnFocusChangeListener { v, hasFocus ->
+            v.alpha = if (hasFocus) 1.0f else 0.80f
+            v.scaleX = if (hasFocus) 1.05f else 1.0f
+            v.scaleY = if (hasFocus) 1.05f else 1.0f
+        }
+        listOf(
+            R.id.btnCancelSettings, R.id.btnSaveSettings, R.id.btnTestConnection,
+            R.id.btnThemeBlue, R.id.btnThemeDark, R.id.btnThemeRed, R.id.btnThemeGreen, R.id.btnThemePurple,
+            R.id.btnToggleAspect, R.id.btnToggleMute, R.id.btnToggleOsdTimer,
+            R.id.btnRefreshPlaylist, R.id.btnClearCache
+        ).forEach { id -> dialogView.findViewById<View>(id)?.onFocusChangeListener = focusHighlight }
+
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+            .setView(dialogView)
+            .create()
+
         dialogView.findViewById<Button>(R.id.btnCancelSettings).setOnClickListener { dialog.dismiss() }
         dialogView.findViewById<Button>(R.id.btnSaveSettings).setOnClickListener {
             val finalUrl = when {
@@ -314,6 +329,12 @@ player = ExoPlayer.Builder(this, renderersFactory)
             loadM3uPlaylist(finalUrl, keepCurrentIndex = false)
         }
         dialog.show()
+        dialog.window?.apply {
+            setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+            clearFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
+        }
+        dialogView.findViewById<View>(R.id.tabSetSub)?.requestFocus()
+
     }
     private fun parseM3uWithGroups(lines: List<String>): List<Pair<String, Channel>> {
         val result = mutableListOf<Pair<String, Channel>>()
@@ -549,22 +570,32 @@ player = ExoPlayer.Builder(this, renderersFactory)
         findViewById<TextView>(R.id.tvClockDate)?.text = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(now)
     }
 
-            override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (osdContainer.visibility != View.VISIBLE &&
-            (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER ||
-             keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
-            osdContainer.visibility = View.VISIBLE
-            rvChannels.requestFocus()
-            return true
+                override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (osdContainer.visibility != View.VISIBLE) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> {
+                    channelAdapter.selectIndex(channelAdapter.selectedPosition - 1)
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                    channelAdapter.selectIndex(channelAdapter.selectedPosition + 1)
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER,
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    osdContainer.visibility = View.VISIBLE
+                    scheduleOsdHide()
+                    rvChannels.requestFocus()
+                    return true
+                }
+            }
         }
         return when (keyCode) {
             KeyEvent.KEYCODE_CHANNEL_UP -> {
-                osdContainer.visibility = View.VISIBLE
                 channelAdapter.selectIndex(channelAdapter.selectedPosition - 1)
                 true
             }
             KeyEvent.KEYCODE_CHANNEL_DOWN -> {
-                osdContainer.visibility = View.VISIBLE
                 channelAdapter.selectIndex(channelAdapter.selectedPosition + 1)
                 true
             }
@@ -579,11 +610,15 @@ player = ExoPlayer.Builder(this, renderersFactory)
                 true
             }
             KeyEvent.KEYCODE_BACK -> {
-                osdContainer.visibility = if (osdContainer.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-                if (osdContainer.visibility == View.VISIBLE) rvChannels.requestFocus()
-                true
+                if (osdContainer.visibility == View.VISIBLE) {
+                    osdContainer.visibility = View.GONE
+                    true
+                } else {
+                    super.onKeyDown(keyCode, event)
+                }
             }
             else -> super.onKeyDown(keyCode, event)
         }
-            }
+    }
                                      }
+                                     
