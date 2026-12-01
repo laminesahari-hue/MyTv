@@ -77,7 +77,7 @@ val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
     .build()
 
 val renderersFactory = androidx.media3.exoplayer.DefaultRenderersFactory(this)
-    .setExtensionRendererMode(androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+    .setExtensionRendererMode(androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
     .setEnableDecoderFallback(true)
 
 player = ExoPlayer.Builder(this, renderersFactory)
@@ -409,6 +409,7 @@ player = ExoPlayer.Builder(this, renderersFactory)
                     File(filesDir, "cached_playlist.m3u").writeText(rawText)
                 }
                 runOnUiThread {
+                    try { 
                     val prefs = getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE)
                     val targetIdx = if (keepCurrentIndex) prefs.getInt("last_channel_index", 0) else 0
                     applyPlaylist(lines, targetIdx)
@@ -416,6 +417,10 @@ player = ExoPlayer.Builder(this, renderersFactory)
                         Toast.makeText(this, "${allItems.size} flux chargés !", Toast.LENGTH_LONG).show()
                     }
                 }
+                } catch (e: Exception) {
+    Toast.makeText(this, "Erreur : ${e.message}", Toast.LENGTH_LONG).show()
+                }
+                
             } catch (e: Exception) {
                 if (!keepCurrentIndex) {
                     runOnUiThread { Toast.makeText(this, "Erreur : ${e.message}", Toast.LENGTH_LONG).show() }
@@ -443,10 +448,13 @@ player = ExoPlayer.Builder(this, renderersFactory)
             scheduleOsdHide()
 
             player?.addListener(object : androidx.media3.common.Player.Listener {
-                    override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-        player?.prepare()
-        player?.play()
-                    }
+                                    override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                    clockHandler.postDelayed({
+                        player?.prepare()
+                        player?.play()
+                    }, 2500)
+                }
+
                     
                 override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
                     if (videoSize.height > 0) {
