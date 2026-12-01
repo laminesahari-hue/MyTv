@@ -30,6 +30,8 @@ class ChannelAdapter(
 ) : RecyclerView.Adapter<ChannelAdapter.ChannelViewHolder>() {
 
     var selectedPosition = 0
+    var accentColor: String = "#0059B3"
+    var focusColor: String = "#1E62D0"
 
     inner class ChannelViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val root: LinearLayout = view.findViewById(R.id.itemRoot)
@@ -59,25 +61,25 @@ class ChannelAdapter(
         holder.tvName.text = channel.name
 
         if (isSelected) {
-            holder.root.setBackgroundColor(Color.parseColor("#0059B3"))
-            holder.root.setPadding(20, 22, 20, 22)
-            holder.vDivider.visibility = View.GONE
-            holder.tvName.visibility = View.GONE
-            holder.tvNum.textSize = 22f
+            holder.root.setBackgroundColor(Color.parseColor(accentColor))
+            holder.vDivider.visibility = View.VISIBLE
+            holder.tvName.visibility = View.VISIBLE
+            holder.tvName.setTextColor(Color.WHITE)
             holder.tvNum.setTextColor(Color.WHITE)
         } else {
             holder.root.setBackgroundColor(Color.TRANSPARENT)
-            holder.root.setPadding(20, 14, 20, 14)
             holder.vDivider.visibility = View.VISIBLE
             holder.tvName.visibility = View.VISIBLE
-            holder.tvNum.textSize = 15f
+            holder.tvName.setTextColor(Color.parseColor("#F1F5F9"))
             holder.tvNum.setTextColor(Color.parseColor("#CFD8E3"))
         }
+
         holder.itemView.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) holder.root.setBackgroundColor(Color.parseColor("#1E62D0"))
-            else if (!isSelected) holder.root.setBackgroundColor(Color.TRANSPARENT)
+            if (hasFocus) holder.root.setBackgroundColor(Color.parseColor(focusColor))
+            else if (isSelected) holder.root.setBackgroundColor(Color.parseColor(accentColor))
+            else holder.root.setBackgroundColor(Color.TRANSPARENT)
         }
-        
+
         holder.itemView.setOnClickListener {
             selectIndex(position)
         }
