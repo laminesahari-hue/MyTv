@@ -415,36 +415,61 @@ player = ExoPlayer.Builder(this, renderersFactory)
         if (list.isNotEmpty()) switchChannel(0)
     }
 
-    private fun loadM3uPlaylist(m3uUrl: String, keepCurrentIndex: Boolean) {
+        private fun loadM3uPlaylist(m3uUrl: String, keepCurrentIndex: Boolean) {
         if (!keepCurrentIndex) {
             Toast.makeText(this, "Connexion au serveur...", Toast.LENGTH_SHORT).show()
         }
         Thread {
             try {
-                val conn = URL(m3uUrl).openConnection() as HttpURLConnection
-                conn.connectTimeout = 10000
-                conn.readTimeout = 15000
+                val conn = (URL(m3uUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 15000
+                    readTimeout = 25000
+                    instanceFollowRedirects = true
+                    setRequestProperty("User-Agent", "VLC/3.0.18 LibVLC/3.0.18")
+                }
+                val code = conn.responseCode
+                if (code !in 200..299) {
+                    runOnUiThread {
+                        Toast.makeText(this, "Serveur refusé (Erreur HTTP $code)", Toast.LENGTH_LONG).show()
+                    }
+                    return@Thread
+                }
                 val rawText = conn.inputStream.bufferedReader().readText()
                 val lines = rawText.lines()
-                if (lines.any { it.startsWith("http") }) {
-                    File(filesDir, "cached_playlist.m3u").writeText(rawText)
-                }
-                runOnUiThread {
-                    try { 
-                    val prefs = getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE)
-                    val targetIdx = if (keepCurrentIndex) prefs.getInt("last_channel_index", 0) else 0
-                    applyPlaylist(lines, targetIdx)
-                    if (!keepCurrentIndex && allItems.isNotEmpty()) {
-                        Toast.makeText(this, "${allItems.size} flux chargés !", Toast.LENGTH_LONG).show()
+                val parsed = parseM3uWithGroups(lines)
+
+                if (parsed.isEmpty()) {
+                    runOnUiThread {
+                        Toast.makeText(this, "Aucune chaîne trouvée (vérifiez le code ou l'URL)", Toast.LENGTH_LONG).show()
                     }
-                
-                } catch (e: Exception) {
-    Toast.makeText(this, "Erreur : ${e.message}", Toast.LENGTH_LONG).show()
+                    return@Thread
                 }
+
+                try {
+                    File(filesDir, "cached_playlist.m3u").writeText(rawText)
+                } catch (_: Exception) { }
+
+                runOnUiThread {
+                    try {
+                        val prefs = getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE)
+                        val targetIdx = if (keepCurrentIndex) prefs.getInt("last_channel_index", 0) else 0
+                        allItems.clear()
+                        allItems.addAll(parsed)
+                        refreshGroupsForSection()
+                        if (displayedChannels.isNotEmpty()) {
+                            val safeIdx = targetIdx.coerceIn(0, displayedChannels.size - 1)
+                            channelAdapter.selectIndex(safeIdx)
+                        }
+                        if (!keepCurrentIndex) {
+                            Toast.makeText(this, "${allItems.size} flux chargés !", Toast.LENGTH_LONG).show()
+                        }
+                    } catch (e: Exception) {
+                        Toast.makeText(this, "Erreur affichage : ${e.message}", Toast.LENGTH_LONG).show()
+                    }
                 }
             } catch (e: Exception) {
-                if (!keepCurrentIndex) {
-                    runOnUiThread { Toast.makeText(this, "Erreur : ${e.message}", Toast.LENGTH_LONG).show() }
+                runOnUiThread {
+                    Toast.makeText(this, "Erreur connexion : ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
