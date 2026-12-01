@@ -88,6 +88,8 @@ class MainActivity : AppCompatActivity() {
 
             val prefs = getSharedPreferences("MyTvPrefs", Context.MODE_PRIVATE)
             osdTimeoutMs = prefs.getLong("osd_timeout", 0L)
+            applyTheme(prefs.getString("app_theme", "BLUE") ?: "BLUE")
+            
             if (prefs.getBoolean("aspect_fit", false)) {
                 playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
             }
@@ -143,7 +145,27 @@ class MainActivity : AppCompatActivity() {
         rvChannels.post { rvChannels.requestFocus() }
     }
 
-    private fun showSettingsDialog() {
+    
+            private fun applyTheme(themeKey: String) {
+        val (accent, focus, bgMain, bgSub) = when (themeKey) {
+            "DARK" -> listOf("#3F3F46", "#52525B", "#EE09090B", "#E618181B")
+            "RED" -> listOf("#B91C1C", "#DC2626", "#EE1F0707", "#E62D0C0C")
+            "GREEN" -> listOf("#15803D", "#16A34A", "#EE061E11", "#E60B2E1B")
+            "PURPLE" -> listOf("#6D28D9", "#7C3AED", "#EE150826", "#E6220E3D")
+            else -> listOf("#0059B3", "#1E62D0", "#EE071222", "#E60B192C")
+        }
+        channelAdapter.accentColor = accent
+        channelAdapter.focusColor = focus
+        groupAdapter.accentColor = accent
+        groupAdapter.focusColor = focus
+        channelAdapter.notifyDataSetChanged()
+        groupAdapter.notifyDataSetChanged()
+        findViewById<View>(R.id.menuSidebar)?.setBackgroundColor(Color.parseColor(bgMain))
+        findViewById<View>(R.id.rvGroups)?.setBackgroundColor(Color.parseColor(bgSub))
+        findViewById<View>(R.id.rvChannels)?.setBackgroundColor(Color.parseColor(bgSub))
+        findViewById<View>(R.id.epgBackground)?.setBackgroundColor(Color.parseColor(bgSub))
+            }
+           private fun showSettingsDialog() { 
         val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_settings, null)
         val rgMode = dialogView.findViewById<RadioGroup>(R.id.rgMode)
         val rbGogo = dialogView.findViewById<RadioButton>(R.id.rbGogo)
@@ -159,6 +181,21 @@ class MainActivity : AppCompatActivity() {
         etServer.setText(prefs.getString("server", ""))
         etUser.setText(prefs.getString("user", ""))
         etPass.setText(prefs.getString("pass", ""))
+                val themes = listOf(
+            R.id.btnThemeBlue to "BLUE",
+            R.id.btnThemeDark to "DARK",
+            R.id.btnThemeRed to "RED",
+            R.id.btnThemeGreen to "GREEN",
+            R.id.btnThemePurple to "PURPLE"
+        )
+        for ((btnId, key) in themes) {
+            dialogView.findViewById<Button>(btnId)?.setOnClickListener {
+                prefs.edit().putString("app_theme", key).apply()
+                applyTheme(key)
+                Toast.makeText(this, "Thème appliqué !", Toast.LENGTH_SHORT).show()
+            }
+        }
+        
         etFullM3u.setText(prefs.getString("m3u_url", ""))
 
         val btnAspect = dialogView.findViewById<Button>(R.id.btnToggleAspect)
