@@ -1,252 +1,350 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="#0D1726">
+    android:orientation="vertical"
+    android:background="#0D1726"
+    android:padding="14dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingBottom="10dp">
 
         <TextView
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="MyTv - PARAMETRES &amp; PERSONNALISATION"
+            android:layout_weight="1"
+            android:text="PARAMETRES MYTV"
             android:textColor="#4DA6FF"
             android:textSize="16sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:paddingBottom="4dp" />
+            android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/tvMacAddress"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Portail IPTV Multi-Thèmes"
-            android:textColor="#93C5FD"
+        <Button
+            android:id="@+id/btnCancelSettings"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:text="FERMER"
             android:textSize="11sp"
-            android:gravity="center"
-            android:paddingBottom="8dp" />
-
-        <RadioGroup
-            android:id="@+id/rgMode"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:paddingBottom="6dp">
-
-            <RadioButton
-                android:id="@+id/rbGogo"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Code Activation"
-                android:textColor="#FFFFFF"
-                android:checked="true"
-                android:layout_marginEnd="10dp" />
-
-            <RadioButton
-                android:id="@+id/rbXtream"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Xtream"
-                android:textColor="#FFFFFF"
-                android:layout_marginEnd="10dp" />
-
-            <RadioButton
-                android:id="@+id/rbM3u"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Lien M3U"
-                android:textColor="#FFFFFF" />
-        </RadioGroup>
-
-        <EditText
-            android:id="@+id/etServerUrl"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="URL Serveur (http://serveur:8080)"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#6C8299"
-            android:background="#162438"
-            android:padding="8dp"
-            android:textSize="13sp"
-            android:singleLine="true"
-            android:layout_marginBottom="6dp" />
-                <EditText
-            android:id="@+id/etUsername"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Code d'activation ou Utilisateur"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#6C8299"
-            android:background="#162438"
-            android:padding="8dp"
-            android:textSize="13sp"
-            android:singleLine="true"
-            android:layout_marginBottom="6dp" />
-
-        <EditText
-            android:id="@+id/etPassword"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Mot de passe (vide si Code seul)"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#6C8299"
-            android:background="#162438"
-            android:padding="8dp"
-            android:textSize="13sp"
-            android:singleLine="true"
-            android:layout_marginBottom="6dp" />
-
-        <EditText
-            android:id="@+id/etM3uFullUrl"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Lien M3U complet (http://...)"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#6C8299"
-            android:background="#162438"
-            android:padding="8dp"
-            android:textSize="13sp"
-            android:singleLine="true"
-            android:visibility="gone"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="THEMES &amp; COULEURS DE L'INTERFACE :"
-            android:textColor="#A0B4CC"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:paddingBottom="4dp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingBottom="8dp">
-
-            <Button
-                android:id="@+id/btnThemeBlue"
-                android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_weight="1"
-                android:text="Bleu"
-                android:textSize="11sp"
-                android:backgroundTint="#0059B3"
-                android:textColor="#FFFFFF"
-                android:layout_marginEnd="4dp" />
-
-            <Button
-                android:id="@+id/btnThemeDark"
-                android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_weight="1"
-                android:text="Noir"
-                android:textSize="11sp"
-                android:backgroundTint="#27272A"
-                android:textColor="#FFFFFF"
-                android:layout_marginEnd="4dp" />
-
-            <Button
-                android:id="@+id/btnThemeRed"
-                android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_weight="1"
-                android:text="Rouge"
-                android:textSize="11sp"
-                android:backgroundTint="#B91C1C"
-                android:textColor="#FFFFFF"
-                android:layout_marginEnd="4dp" />
-
-            <Button
-                android:id="@+id/btnThemeGreen"
-                android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_weight="1"
-                android:text="Vert"
-                android:textSize="11sp"
-                android:backgroundTint="#15803D"
-                android:textColor="#FFFFFF"
-                android:layout_marginEnd="4dp" />
-
-            <Button
-                android:id="@+id/btnThemePurple"
-                android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_weight="1"
-                android:text="Violet"
-                android:textSize="11sp"
-                android:backgroundTint="#6D28D9"
-                android:textColor="#FFFFFF" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingBottom="8dp">
-
-            <Button
-                android:id="@+id/btnToggleAspect"
-                android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_weight="1"
-                android:text="Ecran : Plein"
-                android:textSize="11sp"
-                android:backgroundTint="#1E3A5F"
-                android:textColor="#FFFFFF"
-                android:layout_marginEnd="6dp" />
-
-            <Button
-                android:id="@+id/btnToggleOsdTimer"
-                android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_weight="1"
-                android:text="OSD : Toujours"
-                android:textSize="11sp"
-                android:backgroundTint="#1E3A5F"
-                android:textColor="#FFFFFF"
-                android:layout_marginEnd="6dp" />
-
-            <Button
-                android:id="@+id/btnRefreshPlaylist"
-                android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_weight="1"
-                android:text="Actualiser"
-                android:textSize="11sp"
-                android:backgroundTint="#1E5631"
-                android:textColor="#FFFFFF" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="end">
-
-            <Button
-                android:id="@+id/btnCancelSettings"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:text="FERMER"
-                android:backgroundTint="#334155"
-                android:textColor="#FFFFFF"
-                android:layout_marginEnd="10dp" />
-
-            <Button
-                android:id="@+id/btnSaveSettings"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:text="ENREGISTRER"
-                android:backgroundTint="#0066CC"
-                android:textColor="#FFFFFF" />
-        </LinearLayout>
-
+            android:backgroundTint="#334155"
+            android:textColor="#FFFFFF" />
     </LinearLayout>
-</ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="230dp"
+        android:orientation="horizontal">
+
+        <!-- COLONNE GAUCHE : 5 ONGLETS -->
+        <LinearLayout
+            android:layout_width="145dp"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:background="#08101C"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/tabSetSub"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:text="Abonnement"
+                android:textColor="#FFFFFF"
+                android:background="#0059B3"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="10dp"
+                android:focusable="true"
+                android:clickable="true" />
+
+            <TextView
+                android:id="@+id/tabSetTheme"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:text="Thèmes"
+                android:textColor="#A0B4CC"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="10dp"
+                android:focusable="true"
+                android:clickable="true" />
+
+            <TextView
+                android:id="@+id/tabSetPlayer"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:text="Lecteur Vidéo"
+                android:textColor="#A0B4CC"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="10dp"
+                android:focusable="true"
+                android:clickable="true" />
+
+            <TextView
+                android:id="@+id/tabSetOsd"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:text="Interface OSD"
+                android:textColor="#A0B4CC"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="10dp"
+                android:focusable="true"
+                android:clickable="true" />
+
+            <TextView
+                android:id="@+id/tabSetInfo"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:text="Playlist &amp; Infos"
+                android:textColor="#A0B4CC"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="10dp"
+                android:focusable="true"
+                android:clickable="true" />
+        </LinearLayout>
+        <!-- COLONNE DROITE : PANNEAUX DES OPTIONS -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#122036"
+            android:padding="12dp">
+
+            <!-- PANNEAU 1 : ABONNEMENT -->
+            <LinearLayout
+                android:id="@+id/panelSub"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <RadioGroup
+                    android:id="@+id/rgMode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="6dp">
+
+                    <RadioButton
+                        android:id="@+id/rbGogo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Code"
+                        android:textColor="#FFFFFF"
+                        android:checked="true"
+                        android:layout_marginEnd="10dp" />
+
+                    <RadioButton
+                        android:id="@+id/rbXtream"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Xtream"
+                        android:textColor="#FFFFFF"
+                        android:layout_marginEnd="10dp" />
+
+                    <RadioButton
+                        android:id="@+id/rbM3u"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="M3U"
+                        android:textColor="#FFFFFF" />
+                </RadioGroup>
+
+                <EditText
+                    android:id="@+id/etServerUrl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="URL Serveur (http://serveur:8080)"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#6C8299"
+                    android:background="#1B2E4B"
+                    android:padding="7dp"
+                    android:textSize="12sp"
+                    android:singleLine="true"
+                    android:layout_marginBottom="5dp" />
+
+                <EditText
+                    android:id="@+id/etUsername"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Code d'activation ou Utilisateur"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#6C8299"
+                    android:background="#1B2E4B"
+                    android:padding="7dp"
+                    android:textSize="12sp"
+                    android:singleLine="true"
+                    android:layout_marginBottom="5dp" />
+
+                <EditText
+                    android:id="@+id/etPassword"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Mot de passe (vide si Code seul)"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#6C8299"
+                    android:background="#1B2E4B"
+                    android:padding="7dp"
+                    android:textSize="12sp"
+                    android:singleLine="true"
+                    android:layout_marginBottom="5dp" />
+
+                <EditText
+                    android:id="@+id/etM3uFullUrl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Lien M3U complet (http://...)"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#6C8299"
+                    android:background="#1B2E4B"
+                    android:padding="7dp"
+                    android:textSize="12sp"
+                    android:singleLine="true"
+                    android:visibility="gone"
+                    android:layout_marginBottom="5dp" />
+
+                <Button
+                    android:id="@+id/btnSaveSettings"
+                    android:layout_width="match_parent"
+                    android:layout_height="38dp"
+                    android:text="ENREGISTRER &amp; CHARGER"
+                    android:textSize="12sp"
+                    android:backgroundTint="#0066CC"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
+
+            <!-- PANNEAU 2 : THEMES & COULEURS -->
+            <LinearLayout
+                android:id="@+id/panelTheme"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Choisissez la couleur de l'interface :"
+                    android:textColor="#CFD8E3"
+                    android:textSize="13sp"
+                    android:paddingBottom="10dp" />
+
+                <Button
+                    android:id="@+id/btnThemeBlue"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:text="Bleu Saphir (Défaut)"
+                    android:textSize="12sp"
+                    android:backgroundTint="#0059B3"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginBottom="4dp" />
+
+                <Button
+                    android:id="@+id/btnThemeDark"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:text="Noir OLED / Cinéma"
+                    android:textSize="12sp"
+                    android:backgroundTint="#27272A"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginBottom="4dp" />
+
+                <Button
+                    android:id="@+id/btnThemeRed"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:text="Rouge Carmin / Sport"
+                    android:textSize="12sp"
+                    android:backgroundTint="#B91C1C"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginBottom="4dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnThemeGreen"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_weight="1"
+                        android:text="Vert Émeraude"
+                        android:textSize="12sp"
+                        android:backgroundTint="#15803D"
+                        android:textColor="#FFFFFF"
+                        android:layout_marginEnd="6dp" />
+
+                    <Button
+                        android:id="@+id/btnThemePurple"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_weight="1"
+                        android:text="Violet Royal"
+                        android:textSize="12sp"
+                        android:backgroundTint="#6D28D9"
+                        android:textColor="#FFFFFF" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- PANNEAU 3 : LECTEUR VIDEO -->
+            <LinearLayout
+                android:id="@+id/panelPlayer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Format d'affichage de la vidéo :"
+                    android:textColor="#CFD8E3"
+                    android:textSize="13sp"
+                    android:paddingBottom="10dp" />
+
+                <Button
+                    android:id="@+id/btnToggleAspect"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:text="Ecran : Plein"
+                    android:textSize="13sp"
+                    android:backgroundTint="#1E3A5F"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginBottom="12dp" />
+
+                <Button
+                    android:id="@+id/btnToggleMute"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:text="Audio : Activé / Muet"
+                    android:textSize="13sp"
+                    android:backgroundTint="#1E3A5F"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
+
+            <!-- PANNEAU 4 : INTERFACE OSD -->
+            <LinearLayout
+                android:id="@+id/panelOsd"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    
