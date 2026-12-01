@@ -167,6 +167,36 @@ class MainActivity : AppCompatActivity() {
             }
            private fun showSettingsDialog() { 
         val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_settings, null)
+                val setTabs = listOf(
+            R.id.tabSetSub to R.id.panelSub,
+            R.id.tabSetTheme to R.id.panelTheme,
+            R.id.tabSetPlayer to R.id.panelPlayer,
+            R.id.tabSetOsd to R.id.panelOsd,
+            R.id.tabSetInfo to R.id.panelInfo
+        )
+        for ((tabId, panelId) in setTabs) {
+            dialogView.findViewById<TextView>(tabId)?.setOnClickListener {
+                for ((tId, pId) in setTabs) {
+                    dialogView.findViewById<TextView>(tId)?.setBackgroundColor(Color.TRANSPARENT)
+                    dialogView.findViewById<TextView>(tId)?.setTextColor(Color.parseColor("#A0B4CC"))
+                    dialogView.findViewById<View>(pId)?.visibility = View.GONE
+                }
+                dialogView.findViewById<TextView>(tabId)?.setBackgroundColor(Color.parseColor("#0059B3"))
+                dialogView.findViewById<TextView>(tabId)?.setTextColor(Color.WHITE)
+                dialogView.findViewById<View>(panelId)?.visibility = View.VISIBLE
+            }
+        }
+        dialogView.findViewById<TextView>(R.id.tvPlaylistStats)?.text = "Flux chargés : ${allItems.size} chaînes"
+        dialogView.findViewById<Button>(R.id.btnToggleMute)?.setOnClickListener {
+            val p = player ?: return@setOnClickListener
+            p.volume = if (p.volume > 0f) 0f else 1f
+            Toast.makeText(this, if (p.volume == 0f) "Son coupé" else "Son activé", Toast.LENGTH_SHORT).show()
+        }
+        dialogView.findViewById<Button>(R.id.btnClearCache)?.setOnClickListener {
+            File(filesDir, "cached_playlist.m3u").delete()
+            Toast.makeText(this, "Cache vidé !", Toast.LENGTH_SHORT).show()
+        }
+        
         val rgMode = dialogView.findViewById<RadioGroup>(R.id.rgMode)
         val rbGogo = dialogView.findViewById<RadioButton>(R.id.rbGogo)
         val rbXtream = dialogView.findViewById<RadioButton>(R.id.rbXtream)
