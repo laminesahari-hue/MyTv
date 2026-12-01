@@ -1,23 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://android.com"
+    xmlns:app="http://android.com"
     android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#000000">
 
+    <!-- LECTEUR VIDÉO PLEIN ÉCRAN NET -->
     <androidx.media3.ui.PlayerView
         android:id="@+id/playerView"
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:use_controller="false"
         app:resize_mode="fill"
+        app:surface_type="surface_view"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- SURCOUCHE OSD MODERNE -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/osdContainer"
         android:layout_width="0dp"
@@ -27,117 +30,133 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- COLONNE 1 : MENU PRINCIPAL -->
+        <!-- COLONNE 1 : BARRE DE NAVIGATION -->
         <LinearLayout
             android:id="@+id/menuSidebar"
-            android:layout_width="78dp"
+            android:layout_width="92dp"
             android:layout_height="0dp"
             android:orientation="vertical"
-            android:background="#EE071222"
-            android:paddingVertical="10dp"
+            android:background="#F2090E17"
+            android:paddingVertical="16dp"
+            android:paddingHorizontal="6dp"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent">
 
             <TextView
-                android:focusable="true"
-                android:clickable="true"
-        
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="MYTV"
+                android:textColor="#38BDF8"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:paddingBottom="14dp" />
+
+            <TextView
                 android:id="@+id/tabLiveTv"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:text="TV"
+                android:text="📺\nTV"
                 android:textColor="#FFFFFF"
-                android:background="#0059B3"
+                android:background="#0284C7"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                android:gravity="center" />
-
-            <TextView
+                android:gravity="center"
                 android:focusable="true"
                 android:clickable="true"
+                android:nextFocusRight="@id/rvGroups" />
 
+            <TextView
                 android:id="@+id/tabMovies"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:text="FILMS"
-                android:textColor="#A0B4CC"
+                android:text="🎬\nFILMS"
+                android:textColor="#94A3B8"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                android:gravity="center" />
-
-            <TextView
+                android:gravity="center"
                 android:focusable="true"
                 android:clickable="true"
+                android:nextFocusRight="@id/rvGroups" />
 
+            <TextView
                 android:id="@+id/tabSeries"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:text="SERIES"
-                android:textColor="#A0B4CC"
+                android:text="🎞️\nSÉRIES"
+                android:textColor="#94A3B8"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                android:gravity="center" />
-
-            <TextView
+                android:gravity="center"
                 android:focusable="true"
                 android:clickable="true"
+                android:nextFocusRight="@id/rvGroups" />
 
+            <TextView
                 android:id="@+id/tabEpg"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:text="EPG"
-                android:textColor="#A0B4CC"
+                android:text="📅\nGUIDE"
+                android:textColor="#94A3B8"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                android:gravity="center" />
+                android:gravity="center"
+                android:focusable="true"
+                android:clickable="true"
+                android:nextFocusRight="@id/rvGroups" />
 
             <TextView
-                android:focusable="true"
-                 android:clickable="true"
-
                 android:id="@+id/tabSettings"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:text="REGLAGES"
-                android:textColor="#4DA6FF"
+                android:text="⚙️\nRÉGLAGES"
+                android:textColor="#38BDF8"
                 android:textSize="11sp"
                 android:textStyle="bold"
-                android:gravity="center" />
+                android:gravity="center"
+                android:focusable="true"
+                android:clickable="true"
+                android:nextFocusRight="@id/rvGroups" />
         </LinearLayout>
 
-        <!-- COLONNE 2 : DOSSIERS / BOUQUETS -->
+        <!-- COLONNE 2 : CATÉGORIES -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvGroups"
-            android:layout_width="135dp"
+            android:layout_width="165dp"
             android:layout_height="0dp"
-            android:background="#E60B192C"
-            android:paddingVertical="8dp"
+            android:background="#EB0E1522"
+            android:paddingVertical="10dp"
+            android:nextFocusLeft="@id/tabLiveTv"
+            android:nextFocusRight="@id/rvChannels"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/menuSidebar" />
 
-        <!-- COLONNE 3 : LISTE DES CHAINES -->
+        <!-- COLONNE 3 : CHAÎNES -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvChannels"
-            android:layout_width="215dp"
+            android:layout_width="245dp"
             android:layout_height="0dp"
-            android:background="#E00F223D"
-            android:paddingVertical="8dp"
+            android:background="#E6121C2D"
+            android:paddingVertical="10dp"
+            android:nextFocusLeft="@id/rvGroups"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/rvGroups" />
-        <!-- BANNIÈRE INFÉRIEURE EPG (À DROITE DES 3 COLONNES) -->
+
+        <!-- CARTE EPG FLOTTANTE MODERNE (EN BAS À DROITE) -->
         <View
             android:id="@+id/epgBackground"
             android:layout_width="0dp"
-            android:layout_height="185dp"
-            android:background="#E60E2038"
+            android:layout_height="190dp"
+            android:background="#F00B1320"
+            android:layout_margin="14dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/rvChannels"
             app:layout_constraintEnd_toEndOf="parent" />
@@ -146,14 +165,14 @@
             android:id="@+id/tvEpgChannelName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="MyTv IPTV"
-            android:textColor="#FFFFFF"
+            android:text="MYTV PRO"
+            android:textColor="#F8FAFC"
             android:textSize="22sp"
             android:textStyle="bold"
             android:singleLine="true"
             android:ellipsize="end"
-            android:layout_marginStart="14dp"
-            android:layout_marginTop="10dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="12dp"
             android:layout_marginEnd="10dp"
             app:layout_constraintTop_toTopOf="@id/epgBackground"
             app:layout_constraintStart_toStartOf="@id/epgBackground"
@@ -163,27 +182,28 @@
             android:id="@+id/tvBadges"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="TXT | SUB | EPG | IP"
-            android:textColor="#B0C4DE"
-            android:textSize="10sp"
-            android:background="#1E3554"
-            android:paddingHorizontal="6dp"
-            android:paddingVertical="3dp"
-            android:layout_marginEnd="12dp"
+            android:text="FHD • H.265 • EPG"
+            android:textColor="#38BDF8"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:background="#17253B"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:layout_marginEnd="16dp"
             app:layout_constraintTop_toTopOf="@id/tvEpgChannelName"
             app:layout_constraintBottom_toBottomOf="@id/tvEpgChannelName"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
 
         <View
             android:id="@+id/epgLine1"
             android:layout_width="0dp"
             android:layout_height="1dp"
-            android:background="#40FFFFFF"
-            android:layout_marginTop="8dp"
-            android:layout_marginHorizontal="14dp"
+            android:background="#26354D"
+            android:layout_marginTop="10dp"
+            android:layout_marginHorizontal="16dp"
             app:layout_constraintTop_toBottomOf="@id/tvEpgChannelName"
             app:layout_constraintStart_toStartOf="@id/epgBackground"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
 
         <TextView
             android:id="@+id/tvEpgNowTitle"
@@ -191,11 +211,12 @@
             android:layout_height="wrap_content"
             android:text="Diffusion en direct"
             android:textColor="#FFFFFF"
-            android:textSize="14sp"
+            android:textSize="15sp"
+            android:textStyle="bold"
             android:singleLine="true"
             android:ellipsize="end"
-            android:layout_marginStart="14dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="10dp"
             android:layout_marginEnd="8dp"
             app:layout_constraintTop_toBottomOf="@id/epgLine1"
             app:layout_constraintStart_toStartOf="@id/epgBackground"
@@ -206,23 +227,23 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="En cours"
-            android:textColor="#FFFFFF"
+            android:textColor="#38BDF8"
             android:textSize="13sp"
-            android:layout_marginEnd="12dp"
+            android:textStyle="bold"
+            android:layout_marginEnd="16dp"
             app:layout_constraintTop_toTopOf="@id/tvEpgNowTitle"
-            app:layout_constraintEnd_toEndOf="parent" />
-
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
         <TextView
             android:id="@+id/tvEpgNextTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="Programme suivant"
-            android:textColor="#A0B4CC"
+            android:textColor="#94A3B8"
             android:textSize="13sp"
             android:singleLine="true"
             android:ellipsize="end"
-            android:layout_marginStart="14dp"
-            android:layout_marginTop="4dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="5dp"
             android:layout_marginEnd="8dp"
             app:layout_constraintTop_toBottomOf="@id/tvEpgNowTitle"
             app:layout_constraintStart_toStartOf="@id/epgBackground"
@@ -233,21 +254,21 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="À suivre"
-            android:textColor="#A0B4CC"
+            android:textColor="#94A3B8"
             android:textSize="13sp"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="16dp"
             app:layout_constraintTop_toTopOf="@id/tvEpgNextTitle"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
 
         <TextView
             android:id="@+id/tvEpgTech"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="FHD 1080p | H.265 | IPTV"
-            android:textColor="#CFD8E3"
+            android:text="FHD 1080p  •  H.265  •  IPTV PRO"
+            android:textColor="#CBD5E1"
             android:textSize="12sp"
-            android:layout_marginStart="14dp"
-            android:layout_marginTop="6dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="8dp"
             app:layout_constraintTop_toBottomOf="@id/tvEpgNextTitle"
             app:layout_constraintStart_toStartOf="@id/epgBackground"
             app:layout_constraintEnd_toStartOf="@id/tvClockDate" />
@@ -256,48 +277,50 @@
             android:id="@+id/tvClockTime"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="17:30"
-            android:textColor="#FFFFFF"
+            android:text="00:00"
+            android:textColor="#F8FAFC"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="16dp"
             app:layout_constraintTop_toBottomOf="@id/tvEpgNextTime"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
 
         <TextView
             android:id="@+id/tvClockDate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="30/11/2026"
-            android:textColor="#CFD8E3"
+            android:text="01/12/2026"
+            android:textColor="#94A3B8"
             android:textSize="12sp"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="16dp"
             app:layout_constraintTop_toBottomOf="@id/tvClockTime"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
 
         <View
             android:id="@+id/epgLine2"
             android:layout_width="0dp"
             android:layout_height="1dp"
-            android:background="#40FFFFFF"
-            android:layout_marginBottom="30dp"
-            android:layout_marginHorizontal="14dp"
-            app:layout_constraintBottom_toBottomOf="parent"
+            android:background="#26354D"
+            android:layout_marginBottom="32dp"
+            android:layout_marginHorizontal="16dp"
+            app:layout_constraintBottom_toBottomOf="@id/epgBackground"
             app:layout_constraintStart_toStartOf="@id/epgBackground"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
 
         <TextView
             android:id="@+id/tvRemoteHints"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="AUDIO  |  RECHERCHER  |  REGLAGES"
-            android:textColor="#E6ECF5"
+            android:text="OK : VALIDER   •   ◄► : COLONNES   •   MENU : RÉGLAGES"
+            android:textColor="#94A3B8"
             android:textSize="11sp"
             android:textStyle="bold"
-            android:layout_marginEnd="12dp"
+            android:layout_marginEnd="16dp"
             android:layout_marginBottom="8dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintBottom_toBottomOf="@id/epgBackground"
+            app:layout_constraintEnd_toEndOf="@id/epgBackground" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
+
+        
