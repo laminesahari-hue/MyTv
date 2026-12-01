@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://android.com"
     android:id="@+id/groupRoot"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="68dp"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingHorizontal="10dp"
-    android:paddingVertical="14dp"
+    android:paddingHorizontal="12dp"
     android:focusable="true"
     android:clickable="true">
 
@@ -16,8 +15,8 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:text="TOUTES"
-        android:textColor="#CFD8E3"
-        android:textSize="13sp"
+        android:textColor="#F1F5F9"
+        android:textSize="14sp"
         android:textStyle="bold"
         android:singleLine="true"
         android:ellipsize="end" />
@@ -27,8 +26,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="0"
-        android:textColor="#80BFFF"
-        android:textSize="11sp"
-        android:paddingStart="4dp" />
+        android:textColor="#93C5FD"
+        android:textSize="12sp"
+        android:paddingStart="6dp" />
 
 </LinearLayout>
