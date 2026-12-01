@@ -62,7 +62,29 @@ class MainActivity : AppCompatActivity() {
             rvGroups = findViewById(R.id.rvGroups)
             rvChannels = findViewById(R.id.rvChannels)
 
-            player = ExoPlayer.Builder(this).build()
+            val okHttpClient = okhttp3.OkHttpClient.Builder()
+    .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+    .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+    .followRedirects(true)
+    .followSslRedirects(true)
+    .build()
+
+val dataSourceFactory = androidx.media3.datasource.okhttp.OkHttpDataSource.Factory(okHttpClient)
+    .setUserAgent("VLC/3.0.18 LibVLC/3.0.18")
+
+val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
+    .setBufferDurationsMs(15000, 45000, 2500, 5000)
+    .build()
+
+val renderersFactory = androidx.media3.exoplayer.DefaultRenderersFactory(this)
+    .setExtensionRendererMode(androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+    .setEnableDecoderFallback(true)
+
+player = ExoPlayer.Builder(this, renderersFactory)
+    .setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(dataSourceFactory))
+    .setLoadControl(loadControl)
+    .build()
+
             playerView.player = player
 
             groupAdapter = GroupAdapter(mutableListOf()) { groupName ->
@@ -421,6 +443,11 @@ class MainActivity : AppCompatActivity() {
             scheduleOsdHide()
 
             player?.addListener(object : androidx.media3.common.Player.Listener {
+                    override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+        player?.prepare()
+        player?.play()
+                    }
+                    
                 override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
                     if (videoSize.height > 0) {
                         val quality = when {
