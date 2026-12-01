@@ -347,4 +347,60 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:text="Délai avant masquage des menus :"
+                    android:textColor="#CFD8E3"
+                    android:textSize="13sp"
+                    android:paddingBottom="10dp" />
+
+                <Button
+                    android:id="@+id/btnToggleOsdTimer"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:text="OSD : Toujours visible"
+                    android:textSize="13sp"
+                    android:backgroundTint="#1E3A5F"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
+
+            <!-- PANNEAU 5 : PLAYLIST & INFOS -->
+            <LinearLayout
+                android:id="@+id/panelInfo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tvPlaylistStats"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Playlist : Prête"
+                    android:textColor="#CFD8E3"
+                    android:textSize="13sp"
+                    android:paddingBottom="10dp" />
+
+                <Button
+                    android:id="@+id/btnRefreshPlaylist"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:text="Actualiser la playlist"
+                    android:textSize="13sp"
+                    android:backgroundTint="#1E5631"
+                    android:textColor="#FFFFFF"
+                    android:layout_marginBottom="10dp" />
+
+                <Button
+                    android:id="@+id/btnClearCache"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:text="Vider le cache local"
+                    android:textSize="13sp"
+                    android:backgroundTint="#7F1D1D"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
+
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>
+
                     
