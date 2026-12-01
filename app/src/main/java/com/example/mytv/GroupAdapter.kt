@@ -19,6 +19,8 @@ class GroupAdapter(
 ) : RecyclerView.Adapter<GroupAdapter.GroupViewHolder>() {
 
     var selectedPosition = 0
+    var accentColor: String = "#0059B3"
+    var focusColor: String = "#1E62D0"
 
     inner class GroupViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val root: LinearLayout = view.findViewById(R.id.groupRoot)
@@ -40,19 +42,21 @@ class GroupAdapter(
         holder.tvCount.text = group.count.toString()
 
         if (isSelected) {
-            holder.root.setBackgroundColor(Color.parseColor("#0059B3"))
+            holder.root.setBackgroundColor(Color.parseColor(accentColor))
             holder.tvName.setTextColor(Color.WHITE)
             holder.tvCount.setTextColor(Color.WHITE)
         } else {
             holder.root.setBackgroundColor(Color.TRANSPARENT)
-            holder.tvName.setTextColor(Color.parseColor("#CFD8E3"))
-            holder.tvCount.setTextColor(Color.parseColor("#80BFFF"))
+            holder.tvName.setTextColor(Color.parseColor("#F1F5F9"))
+            holder.tvCount.setTextColor(Color.parseColor("#93C5FD"))
         }
+
         holder.itemView.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) holder.root.setBackgroundColor(Color.parseColor("#1E62D0"))
-            else if (!isSelected) holder.root.setBackgroundColor(Color.TRANSPARENT)
+            if (hasFocus) holder.root.setBackgroundColor(Color.parseColor(focusColor))
+            else if (isSelected) holder.root.setBackgroundColor(Color.parseColor(accentColor))
+            else holder.root.setBackgroundColor(Color.TRANSPARENT)
         }
-        
+
         holder.itemView.setOnClickListener {
             val old = selectedPosition
             selectedPosition = position
