@@ -73,7 +73,11 @@ class ChannelAdapter(
             holder.tvNum.textSize = 15f
             holder.tvNum.setTextColor(Color.parseColor("#CFD8E3"))
         }
-
+        holder.itemView.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) holder.root.setBackgroundColor(Color.parseColor("#1E62D0"))
+            else if (!isSelected) holder.root.setBackgroundColor(Color.TRANSPARENT)
+        }
+        
         holder.itemView.setOnClickListener {
             selectIndex(position)
         }
