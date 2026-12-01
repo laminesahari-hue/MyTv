@@ -48,7 +48,11 @@ class GroupAdapter(
             holder.tvName.setTextColor(Color.parseColor("#CFD8E3"))
             holder.tvCount.setTextColor(Color.parseColor("#80BFFF"))
         }
-
+        holder.itemView.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) holder.root.setBackgroundColor(Color.parseColor("#1E62D0"))
+            else if (!isSelected) holder.root.setBackgroundColor(Color.TRANSPARENT)
+        }
+        
         holder.itemView.setOnClickListener {
             val old = selectedPosition
             selectedPosition = position
