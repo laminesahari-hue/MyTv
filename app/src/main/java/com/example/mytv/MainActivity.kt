@@ -420,7 +420,7 @@ player = ExoPlayer.Builder(this, renderersFactory)
                 } catch (e: Exception) {
     Toast.makeText(this, "Erreur : ${e.message}", Toast.LENGTH_LONG).show()
                 }
-                
+                }
             } catch (e: Exception) {
                 if (!keepCurrentIndex) {
                     runOnUiThread { Toast.makeText(this, "Erreur : ${e.message}", Toast.LENGTH_LONG).show() }
