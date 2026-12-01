@@ -2,41 +2,41 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/itemRoot"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="68dp"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingHorizontal="10dp"
-    android:paddingVertical="13dp"
+    android:paddingHorizontal="12dp"
     android:focusable="true"
     android:clickable="true">
 
     <TextView
         android:id="@+id/tvChannelNum"
-        android:layout_width="42dp"
+        android:layout_width="46dp"
         android:layout_height="wrap_content"
-        android:text="45"
+        android:text="463"
         android:textColor="#CFD8E3"
-        android:textSize="15sp"
+        android:textSize="16sp"
+        android:textStyle="bold"
         android:singleLine="true"
         android:gravity="end"
-        android:paddingEnd="8dp" />
+        android:paddingEnd="10dp" />
 
     <View
         android:id="@+id/vDivider"
         android:layout_width="1dp"
-        android:layout_height="22dp"
+        android:layout_height="28dp"
         android:background="#40FFFFFF"
-        android:layout_marginEnd="8dp" />
+        android:layout_marginEnd="10dp" />
 
     <TextView
         android:id="@+id/tvChannelBadge"
-        android:layout_width="44dp"
+        android:layout_width="42dp"
         android:layout_height="30dp"
         android:background="#141C2B"
         android:gravity="center"
-        android:text="SKY"
+        android:text="FR"
         android:textColor="#FFFFFF"
-        android:textSize="9sp"
+        android:textSize="10sp"
         android:textStyle="bold"
         android:layout_marginEnd="10dp" />
 
@@ -45,9 +45,9 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:text="SkyNewsArabia"
-        android:textColor="#E6ECF5"
-        android:textSize="15sp"
+        android:text="CANAL+ FOOT HD"
+        android:textColor="#F1F5F9"
+        android:textSize="16sp"
         android:singleLine="true"
         android:ellipsize="end" />
 
