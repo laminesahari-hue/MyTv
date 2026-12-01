@@ -416,7 +416,7 @@ player = ExoPlayer.Builder(this, renderersFactory)
                     if (!keepCurrentIndex && allItems.isNotEmpty()) {
                         Toast.makeText(this, "${allItems.size} flux chargés !", Toast.LENGTH_LONG).show()
                     }
-                }
+                
                 } catch (e: Exception) {
     Toast.makeText(this, "Erreur : ${e.message}", Toast.LENGTH_LONG).show()
                 }
